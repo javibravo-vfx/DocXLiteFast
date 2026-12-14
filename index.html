@@ -317,10 +317,13 @@ html[data-theme=light] dialog::backdrop{background:rgba(0,0,0,.2)}
     <label class="chkrow"><input type="checkbox" id="pExChk"> Cargar texto de ejemplo al aplicar un preset</label>
     <button class="ghostbtn" id="cvEx" title="Reemplaza el contenido por un ejemplo del preset para modificar">Cargar ejemplo del preset</button>
     <button class="ghostbtn" id="pSave" title="Guardar la configuración actual como preset">+ Guardar actual como preset</button></div></section>
-  <section class="step" data-k="caratula"><h2 tabindex="0">Carátula<span class="st" id="stCov">—</span></h2><div class="body">
+  <section class="step" data-k="caratula"><h2 tabindex="0">Carátula y contratapa<span class="st" id="stCov">—</span></h2><div class="body">
     <div class="knobrow"><span>Carátula</span><div class="seg" id="cvSeg"><button data-v="0">No</button><button data-v="1">Sí, al inicio</button></div></div>
     <div class="knobrow" id="cvPgRow"><span>Páginas</span><div class="seg" id="cvPg"><button data-v="1">1</button><button data-v="2" title="Agrega una segunda página (dorso: dedicatoria, sinopsis, créditos…)">2</button></div></div>
     <p class="note" id="cvNote">Portada editable en una sección aparte: no mueve el documento y la numeración empieza en 1 después de ella.</p>
+    <div class="knobrow"><span>Contratapa</span><div class="seg" id="bkSeg"><button data-v="0">No</button><button data-v="1">Sí, al final</button></div></div>
+    <div class="knobrow" id="bkPgRow"><span>Páginas</span><div class="seg" id="bkPg"><button data-v="1">1</button><button data-v="2">2</button></div></div>
+    <p class="note" id="bkNote">Cierre del libro o trabajo, en una sección aparte al final: sin encabezado ni pie y sin contar en la numeración.</p>
   </div></section>
   <section class="step" data-k="parrafo"><h2 tabindex="0">Párrafo<span class="st" id="stPara">—</span></h2><div class="body">
     <div class="knobrow"><span>Interlineado</span><div class="seg" id="sLine"><button data-v="240">1,0</button><button data-v="276">1,15</button><button data-v="360">1,5</button><button data-v="480">2,0</button></div></div>
@@ -554,6 +557,12 @@ async function load(zip,name){
  S.covAtLoad=false;S.pkind=(Object.entries(PSTYLES).find(([k,v])=>S.st.byId[v.defs[0][0]])||[''])[0];
  const body=kid(src.documentElement,'body');
  const sp=kid(body,'sectPr');const sz=kid(sp,'pgSz'),mg=kid(sp,'pgMar');
+ // contratapa: los últimos párrafos con estilo de carátula; la sección del documento queda en el párrafo anterior
+ let spH=sp;S.backSrcI=undefined;
+ {const bl=[...body.children].filter(c=>!(c.namespaceURI===W&&c.localName==='sectPr'));let j=bl.length-1;
+  const isCov=e=>e.localName==='p'&&(wa(kid(kid(e,'pPr'),'pStyle'),'val')||'').startsWith('DlfCov');
+  while(j>=0&&isCov(bl[j]))j--;
+  if(j<bl.length-1&&j>=0&&bl[j].localName==='p'){const ps=kid(kid(bl[j],'pPr'),'sectPr');if(ps){spH=ps;S.backSrcI=j}}}
  S.pg={w:+(wa(sz,'w')||11906),h:+(wa(sz,'h')||16838),orient:wa(sz,'orient')||'portrait',header:+(wa(mg,'header')||708),footer:+(wa(mg,'footer')||708),top:+(wa(mg,'top')||1417),bottom:+(wa(mg,'bottom')||1417),left:+(wa(mg,'left')||1701),right:+(wa(mg,'right')||1701)};
  {const mm=setDoc&&kid(setDoc.documentElement,'mirrorMargins');S.pg.mirror=!!(mm&&onv(mm))}
  S.settingsPath=settingsPath;S.setDoc=setDoc;S.mirror0=S.pg.mirror;
@@ -561,14 +570,15 @@ async function load(zip,name){
  S.relPath=relPath;S.rels=dr;S.pdir=dir;
  S.hf={h:{text:'',jc:'center'},f:{text:'',jc:'center'},parts:{},dirty:false,count:1,show:1,alt:false};
  {const dv=setDoc&&[...setDoc.getElementsByTagNameNS(W,'docVar')].find(x=>wa(x,'name')==='DlfHF');if(dv)try{const o=JSON.parse(wa(dv,'val'));S.hfVar=o}catch(e){}
-  const eo=setDoc&&kid(setDoc.documentElement,'evenAndOddHeaders');if(eo&&onv(eo))S.hf.alt=true;if(kid(sp,'titlePg')&&onv(kid(sp,'titlePg')))S.hf.show=2}
+  const eo=setDoc&&kid(setDoc.documentElement,'evenAndOddHeaders');if(eo&&onv(eo))S.hf.alt=true;if(kid(spH,'titlePg')&&onv(kid(spH,'titlePg')))S.hf.show=2}
  for(const [k,tag] of [['h','header'],['f','footer']]){
-  const ref=kids(sp,tag+'Reference').find(r=>(wa(r,'type')||'default')==='default');if(!ref||!dr)continue;
+  const ref=kids(spH,tag+'Reference').find(r=>(wa(r,'type')||'default')==='default');if(!ref||!dr)continue;
   const rid=ref.getAttributeNS(RNS,'id');const rel=[...dr.getElementsByTagNameNS(PR,'Relationship')].find(x=>x.getAttribute('Id')===rid);if(!rel)continue;
   const path=dir+rel.getAttribute('Target').replace(/^\//,'');if(!zip.file(path))continue;
   const x=parse(await zip.file(path).async('string'));S.hf.parts[k]={path,rid};
   const ps=x.getElementsByTagNameNS(W,'p');S.hf[k]={text:[...ps].map(hfRead).filter(Boolean).join('  '),jc:wa(kid(kid(ps[0],'pPr'),'jc'),'val')||'left'};
  }
+ if(S.backSrcI!==undefined&&dr)for(const [k,tag] of [['hB','header'],['fB','footer']]){const ref=kids(sp,tag+'Reference').find(r=>(wa(r,'type')||'default')==='default');if(!ref)continue;const rid=ref.getAttributeNS(RNS,'id');const rel=[...dr.getElementsByTagNameNS(PR,'Relationship')].find(x=>x.getAttribute('Id')===rid);if(rel)S.hf.parts[k]={path:dir+rel.getAttribute('Target').replace(/^\//,''),rid}}
  if(S.hfVar){const o=S.hfVar;for(const k of ['h','f'])if(o[k])S.hf[k]=o[k];S.hf.count=o.count||1;S.hf.show=o.show||1;S.hf.alt=!!o.alt}
  {const np=tgt('/numbering');S.num=np&&zip.file(np)?loadNumbering(parse(await zip.file(np).async('string'))):null}
  S.media={};if(dr)for(const r of dr.getElementsByTagNameNS(PR,'Relationship')){if(!/\/image$/.test(r.getAttribute('Type'))||r.getAttribute('TargetMode')==='External')continue;
@@ -577,6 +587,7 @@ async function load(zip,name){
   S.media[r.getAttribute('Id')]=URL.createObjectURL(new Blob([await f.async('uint8array')],{type:mime}))}
  await loadFonts(zip,tgt('/fontTable'));
  fillSelects();render();S.covAtLoad=coverEls().length>0;
+ if(S.backSrcI!==undefined){const b=ed.querySelector(`:scope>[data-i="${S.backSrcI}"]`);if(b)delete b.dataset.sect}
  $('#sName').textContent=name;$('#sName2').textContent=name;words();msg('Abierto','ok');
  {const p0=ed.querySelector('p:not(.lock)');if(p0){const r=document.createRange();r.setStart(p0,0);r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();sync()}}
 }
@@ -598,7 +609,7 @@ function hfXml(k,o,jc){
  const tag=k==='h'?'hdr':'ftr',rp='<w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>',R=x=>`<w:r>${rp}${x}</w:r>`;
  const fc=t=>R(`<w:fldChar w:fldCharType="${t}"/>`),ins=t=>R(`<w:instrText xml:space="preserve">${xesc(t)}</w:instrText>`);
  const fld=(code,res)=>fc('begin')+ins(` ${code} `)+fc('separate')+R(`<w:t>${res}</w:t>`)+fc('end');
- const off=(S.hf.count||1)-1,cov=coverEls().length>0;
+ const off=(S.hf.count||1)-1,cov=coverEls().length>0||backEls().length>0;
  const num=(base,res)=>off>0?fc('begin')+ins(' = ')+fld(base,res)+ins(` - ${off} `)+fc('separate')+R(`<w:t>${res}</w:t>`)+fc('end'):fld(base,res);
  const parts=String(o.text).split(/(\{p[aá]g\}|\{total\})/i).filter(x=>x!=='');
  const body=(lit)=>parts.map(x=>/^\{p[aá]g\}$/i.test(x)?num('PAGE','1'):/^\{total\}$/i.test(x)?num(cov?'SECTIONPAGES':'NUMPAGES','1'):lit?ins(x):R(`<w:t xml:space="preserve">${xesc(x)}</w:t>`)).join('');
@@ -912,12 +923,12 @@ function bandBefore(B,zh,bh){
  const b=document.createElement('div');b.className='pb b';b.contentEditable='false';b.style.height=bh+'px';ed.insertBefore(b,B)}
 function paginate(G){
  clearFloats();
- const per=G.PH+GAP,lim=k=>k*per+G.PH-G.MB,nxt=k=>(k+1)*per+G.MT;
+ const per=G.PH+GAP,lim=k=>k*per+G.PH-G.MB,nxt=k=>(k+1)*per+G.MT;BACK0=backEls()[0]||null;
  const blocks=[...ed.children].filter(b=>!b.classList.contains('ghost'));
  let k=0,first=true,prevSect=false,guard=0;
  for(const B of blocks){
   // salto de página antes (estilo o sección)
-  if(!first&&(B.dataset.pbb==='1'||prevSect)){const top=B.offsetTop;const kk=Math.floor(top/per);if(top>kk*per+G.MT+1){B.style.marginTop=(nxt(kk)-top)+'px';B.dataset.pbm='1'}}
+  if(!first&&(B.dataset.pbb==='1'||prevSect||B===BACK0)){const top=B.offsetTop;const kk=Math.floor(top/per);if(top>kk*per+G.MT+1){B.style.marginTop=(nxt(kk)-top)+'px';B.dataset.pbm='1'}}
   first=false;prevSect=B.dataset.sect==='1';
   const brs=[...B.querySelectorAll('.pgbr')];
   for(;guard<5000;guard++){
@@ -940,14 +951,16 @@ function paginate(G){
  PAGES=Math.max(1,Math.floor(Math.max(0,bottom-1)/per)+1);
  ed.style.minHeight=(PAGES*per-GAP)+'px';
 }
-let COVN=0;
+let COVN=0,BACKN=0,BACK0=null;
 const hfNum=i=>i+1-COVN-((S.hf&&S.hf.count||1)-1);
-function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,hfNum(i)).replace(/\{total\}/gi,PAGES-COVN-((S.hf&&S.hf.count||1)-1))}
+function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,hfNum(i)).replace(/\{total\}/gi,PAGES-COVN-BACKN-((S.hf&&S.hf.count||1)-1))}
 const hfJc=(jc,i)=>{const ev=S.hf.alt&&(i-COVN)%2===1;return ev&&jc==='left'?'right':ev&&jc==='right'?'left':jc};
-function calcCovN(G){COVN=0;const c=coverEls();if(!c.length)return;const nb=blocks().find(b=>!c.includes(b));if(!nb)return;const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=nb.getBoundingClientRect();
+function calcCovN(G){COVN=0;BACKN=0;{const bk=backEls();if(bk.length){const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=bk[0].getBoundingClientRect();
+  const idx=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));BACKN=Math.max(0,PAGES-idx)}}
+ const c=coverEls();if(!c.length)return;const nb=blocks().find(b=>!c.includes(b));if(!nb)return;const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=nb.getBoundingClientRect();
  COVN=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));COVN=Math.max(0,Math.min(PAGES-1,COVN))}
 function hfHtml(G,i,ml,mr){
- if(!S.hf||i<COVN||i-COVN+1<(S.hf.show||1)||hfNum(i)<1)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
+ if(!S.hf||i<COVN||i>=PAGES-BACKN||i-COVN+1<(S.hf.show||1)||hfNum(i)<1)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
  if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':hfJc(S.hf.h.jc,i)}">${esc(hfText(S.hf.h.text,i))}</div>`;
  if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':hfJc(S.hf.f.jc,i)}">${esc(hfText(S.hf.f.text,i))}</div>`;
  return h}
@@ -968,7 +981,7 @@ function layoutStack(G){
  drawSheets(G);
 }
 function layoutSide(G){
- clearFloats();{let prev=false,first=true;for(const b of ed.children){b.style.breakBefore=!first&&(b.dataset.pbb==='1'||prev)?'column':'';if(!b.classList.contains('ghost')){prev=b.dataset.sect==='1';first=false}}}
+ clearFloats();{let prev=false,first=true;BACK0=backEls()[0]||null;for(const b of ed.children){b.style.breakBefore=!first&&(b.dataset.pbb==='1'||prev||b===BACK0)?'column':'';if(!b.classList.contains('ghost')){prev=b.dataset.sect==='1';first=false}}}
  for(const x of ed.querySelectorAll('.pgbr')){x.style.height='0px';x.style.breakAfter='column'}
  const es=ed.style,cg=G.MR+GAP+G.ML;
  es.display='block';es.position='absolute';es.left=G.ML+'px';es.top=G.MT+'px';es.padding='0';es.minHeight='0';es.height=G.TH+'px';
@@ -1098,20 +1111,22 @@ async function save(){
  const orig=[...body.children].filter(c=>!(c.namespaceURI===W&&c.localName==='sectPr'));
  orig.forEach(c=>c.remove());
  let sect=kid(body,'sectPr');if(!sect){sect=out.createElementNS(W,'w:sectPr');body.append(sect)}
+ // si había contratapa, la sección del documento estaba en el párrafo anterior: la traemos como sección de trabajo
+ if(S.backSrcI!==undefined&&orig[S.backSrcI]){const ps=kid(kid(orig[S.backSrcI],'pPr'),'sectPr');if(ps){const c=ps.cloneNode(true);sect.replaceWith(c);sect=c;ps.remove()}}
  const blocks=[...ed.children].filter(b=>!isPB(b));const count={},last={};
  blocks.forEach((b,k)=>{const i=b.dataset.i;if(i!==undefined){count[i]=(count[i]||0)+1;last[i]=k}});
  const used=new Set(),covEnds=[];let kept=0,re=0;
  blocks.forEach((b,k)=>{
   const i=b.dataset.i;const src=i!==undefined?orig[+i]:null;
-  if(b.classList.contains('lock')||b.classList.contains('ghost')||b.tagName!=='P'&&i!==undefined){if(src&&!used.has(i)){body.insertBefore(src,sect);used.add(i);kept++}return}
-  if(src&&count[i]===1&&S.sig[i]!==undefined&&sig(b)===S.sig[i]){body.insertBefore(src,sect);used.add(i);kept++;if(b.dataset.sect==='1'&&(b.dataset.pstyle||'').startsWith('DlfCov')&&JSON.stringify(S.pg)!==S.pg0)covEnds.push(src);return}
+  if(b.classList.contains('lock')||b.classList.contains('ghost')||b.tagName!=='P'&&i!==undefined){if(src&&!used.has(i)){body.insertBefore(src,sect);used.add(i);kept++;b._np=src}return}
+  if(src&&count[i]===1&&S.sig[i]!==undefined&&sig(b)===S.sig[i]){body.insertBefore(src,sect);used.add(i);kept++;b._np=src;if(b.dataset.sect==='1'&&(b.dataset.pstyle||'').startsWith('DlfCov')&&JSON.stringify(S.pg)!==S.pg0)covEnds.push(src);return}
   const np=out.createElementNS(W,'w:p');
   const pPr=src&&kid(src,'pPr')?kid(src,'pPr').cloneNode(true):out.createElementNS(W,'w:pPr');
   writePPr(b,pPr,out,last[i]===k);
   if((b.dataset.pstyle||'').startsWith('DlfCov')&&b.dataset.sect!=='1')drop(pPr,'sectPr');
   b._markR=src?kid(kid(src,'pPr'),'rPr'):null;
   if(pPr.children.length||b.dataset.sect==='1')np.append(pPr);if(b.dataset.sect==='1'&&(b.dataset.pstyle||'').startsWith('DlfCov'))covEnds.push(np);
-  buildRuns(b,np,out);
+  buildRuns(b,np,out);b._np=np;
   body.insertBefore(np,sect);re++});
  // página
  const g=S.pg;
@@ -1121,13 +1136,25 @@ async function save(){
   if(!had){setW(mg,'header',708);setW(mg,'footer',708);setW(mg,'gutter',0)}}
  await applyHF(out,sect);
  // carátula: sección propia (salto de sección + página siguiente) y el cuerpo numera desde 1
-  {const want=coverEls().length>0;const pn=kid(sect,'pgNumType');
+  {const want=coverEls().length>0;const pn=kid(sect,'pgNumType');const hasBack=backEls().length>0;
   if(want){const x=child(sect,'pgNumType',ORD.sectPr);setW(x,'start',1)}
   else if(pn&&(S.covAtLoad||S.pgnAdded)&&wa(pn,'start')==='1'){pn.removeAttributeNS(W,'start');if(!pn.attributes.length)pn.remove()}
   S.pgnAdded=want;
   for(const np of covEnds){const pPr=kid(np,'pPr')||np.insertBefore(out.createElementNS(W,'w:pPr'),np.firstChild);
    const cs=sect.cloneNode(true);for(const c of [...cs.children])if(['headerReference','footerReference','titlePg','pgNumType','type'].includes(c.localName))c.remove();
-   const old=child(pPr,'sectPr',ORD.pPr);old.replaceWith(cs)}}
+   const old=child(pPr,'sectPr',ORD.pPr);old.replaceWith(cs)}
+  // contratapa: el documento cierra su sección en su último párrafo y la contratapa queda en la sección final, sin encabezado ni pie
+  const bk=backEls();
+  if(bk.length){const bi=blocks.indexOf(bk[0]);let lb=null;for(let k=bi-1;k>=0;k--){if(blocks[k]._np){lb=blocks[k]._np;break}}
+   if(lb){let np=lb;if(np.localName!=='p'){np=out.createElementNS(W,'w:p');lb.after(np)}
+    const pPr=kid(np,'pPr')||np.insertBefore(out.createElementNS(W,'w:pPr'),np.firstChild);
+    const old=child(pPr,'sectPr',ORD.pPr);old.replaceWith(sect.cloneNode(true));
+    for(const c of [...sect.children])if(['headerReference','footerReference','titlePg','pgNumType'].includes(c.localName))c.remove();
+    // sin esto la contratapa heredaría el encabezado y el pie del documento: le ponemos unos vacíos
+    for(const [tag,key,el] of [['header','hB','hdr'],['footer','fB','ftr']]){const part=await hfPart(key,tag,tag);
+     S.zip.file(part.path,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+`<w:${el} xmlns:w="${W}"><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p></w:${el}>`,{createFolders:false});
+     for(const type of S.hf&&S.hf.alt?['even','default']:['default']){const ref=out.createElementNS(W,'w:'+tag+'Reference');setW(ref,'type',type);ref.setAttributeNS(RNS,'r:id',part.rid);sect.insertBefore(ref,sect.firstChild)}}}}
+  else if(S.backSrcI!==undefined&&!kid(sect,'headerReference')&&!kid(sect,'footerReference')){/* se quitó la contratapa: la sección final vuelve a ser la del documento (ya está en sect) */}}
  {let xs=ser(out);const ot=S.docXml.match(/<w:document\b[^>]*>/),nt=xs.match(/<w:document\b[^>]*>/);if(ot&&nt)xs=xs.replace(nt[0],ot[0]);
   const od=S.docXml.match(/^<\?xml[^>]*\?>\s*/);if(od)xs=xs.replace(/^<\?xml[^>]*\?>\s*/,od[0]);
   S.zip.file(S.docPath,xs,{createFolders:false})}
@@ -1590,6 +1617,7 @@ async function applyPreset(k){
  if(V.presetEx&&EXAMPLES[S.pkind])fillExample(S.pkind);
  else if(examplePristine()&&prevKind!==S.pkind){if(EXAMPLES[S.pkind])fillExample(S.pkind);else{clearFloats();const c=coverEls();for(const b of blocks())if(!c.includes(b))b.remove();const q=mkP('','');ed.append(q);applyP(q);S.exT=null}}
  if(coverEls().length&&coverPristine()&&prevKind!==S.pkind)setCover(true,coverPages());
+ if(backEls().length&&backPristine()&&prevKind!==S.pkind)setBack(true,backPages());
  restore();layout();dirty();sync();msg('Preset aplicado: '+p.n+(p.st==='guion'?' · usá Tab para cambiar de elemento':p.st?' · sus estilos están en la lista de Estilos':''),'ok');
 }
 $('#sPresets').addEventListener('mousedown',e=>e.preventDefault());
@@ -1652,6 +1680,16 @@ const COVERS2={
  carta:[['DlfCovTitulo','Documentación adjunta'],['DlfCovTexto','1. Documento uno'],['DlfCovTexto','2. Documento dos']],
  cv:[['DlfCovTitulo','Carta de presentación'],['DlfCovTexto','Breve presentación personal: por qué te interesa el puesto y qué podés aportar.']]
 };
+const BACKS={
+ '':[['DlfCovTitulo','Título del documento'],['DlfCovTexto','Texto de contratapa: un resumen breve de lo que trata el trabajo o el libro, pensado para quien lo da vuelta antes de leerlo.'],['DlfCovTexto','Acá también podés poner una cita, una reseña o unas palabras sobre el autor.'],['DlfCovPie','Nombre Apellido · Buenos Aires, '+YR]],
+ tesis:[['DlfCovTitulo','Resumen'],['DlfCovTexto','Resumen breve de la tesis: problema, metodología, resultados principales y conclusiones.'],['DlfCovTexto','Palabras clave: palabra uno, palabra dos, palabra tres.'],['DlfCovPie','Universidad de Buenos Aires · '+YR]],
+ guion:[['DlfCovTituloGuion','Fin'],['DlfCovDato','Título de la película'],['DlfCovDato','Escrito por Nombre Apellido'],['DlfCovPie','nombre@correo.com · +54 9 11 0000-0000']],
+ cv:[['DlfCovTitulo','Referencias'],['DlfCovTexto','Disponibles a pedido.'],['DlfCovPie','Nombre Apellido · nombre@correo.com']],
+ carta:[['DlfCovTitulo','Anexo'],['DlfCovTexto','Documentación o información adicional que acompaña la nota.']],
+ judicial:[['DlfCovTitulo','Documental acompañada'],['DlfCovTexto','1. Copia de DNI.'],['DlfCovTexto','2. Documentación respaldatoria.']],
+ apa:[['DlfCovTitulo','Apéndice'],['DlfCovTexto','Material complementario: tablas, instrumentos o datos adicionales.']]
+};
+const BACKS2=[['DlfCovTexto','Página final: datos de edición, créditos, aviso legal o una página en blanco para cerrar el libro.'],['DlfCovPie','Impreso en Buenos Aires, '+YR]];
 const EXAMPLES={
  guion:[['DlfGuionEscena','EXT. AZOTEA DE UN EDIFICIO – NOCHE'],
   ['DlfGuionAccion','Buenos Aires se extiende hasta el horizonte. Sopla viento. LUCÍA (30), campera de cuero, mira la ciudad apoyada en la baranda.'],
@@ -1706,6 +1744,23 @@ function coverPristine(){const c=coverEls();const t=S.covT;return !!t&&c.length=
 function examplePristine(){const c=coverEls();const b=blocks().filter(x=>!c.includes(x));const t=S.exT;return !!t&&b.length===t.length&&b.every((x,i)=>ptext(x)===t[i])}
 function bodyEmpty(){return blocks().every(b=>b.tagName==='P'&&!b.classList.contains('lock')&&!ptext(b).trim()&&!b.querySelector('img'))}
 function mkP(st,t){const p=document.createElement('p');if(st)p.dataset.pstyle=st;if(t)p.textContent=t;else p.append(document.createElement('br'));return p}
+const backEls=()=>{const c=coverEls(),b=blocks(),a=[];for(let k=b.length-1;k>=0;k--){const x=b[k];if(c.includes(x))break;if(x.tagName==='P'&&(x.dataset.pstyle||'').startsWith('DlfCov'))a.unshift(x);else break}return a};
+const backPages=()=>{const c=backEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
+const zoneOf=b=>coverEls().includes(b)?'f':backEls().includes(b)?'b':'d';
+function backPristine(){const c=backEls();const t=S.bkT;return !!t&&c.length===t.length&&c.every((b,i)=>ptext(b)===t[i])}
+function setBack(on,pages=1){
+ if(!S)return;clearFloats();for(const b of backEls())b.remove();S.bkT=null;
+ if(on){for(const d of COVSTY)addStyle(d[0],d[1],d[0],d[2],d[3]);
+  if(!blocks().some(b=>!coverEls().includes(b))){const q=mkP('','');ed.append(q);applyP(q)}
+  const k=BACKS[S.pkind||'']?S.pkind||'':'';const list=[...BACKS[k]];const ps=list.map(([st,t])=>mkP(st,t));
+  if(pages>1){ps[ps.length-1].append(pgbr());for(const [st,t] of BACKS2){ps.push(mkP(st,t));list.push([st,t])}}
+  for(const p of ps){ed.append(p);applyP(p)}S.bkT=list.map(x=>x[1]);fillSelects()}
+ dirty();layout();sync();words()}
+function setBackPages(n){if(!backEls().length||n===backPages())return;if(backPristine()){setBack(true,n);return}
+ clearFloats();const c=backEls();
+ if(n===2){const end=c[c.length-1];end.append(pgbr());for(const [st,t] of BACKS2){const q=mkP(st,t);ed.append(q);applyP(q)}}
+ else{const bi=c.findIndex(b=>b.querySelector('.pgbr'));for(const b of c.slice(bi+1))b.remove();for(const x of c[bi].querySelectorAll('.pgbr'))x.remove()}
+ S.bkT=null;dirty();layout();sync();words()}
 const coverPages=()=>{const c=coverEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
 function setCover(on,pages=1){
  if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;
@@ -1722,16 +1777,20 @@ function setCover(on,pages=1){
 function normCover(){const c=coverEls();c.forEach((b,i)=>{if(i<c.length-1)delete b.dataset.sect;else b.dataset.sect='1'})}
 const blkOf=(n,off)=>{if(n===ed){n=ed.childNodes[Math.max(0,(off||0)-1)]||ed.firstChild;return n&&n.nodeType===1?n:null}n=n&&(n.nodeType===3?n.parentElement:n);return n&&ed.contains(n)?n.closest('#ed>*'):null};
 // la carátula es una sección aparte: no se une ni se borra junto con el documento
-ed.addEventListener('beforeinput',e=>{if(!S)return;const c=coverEls();if(!c.length)return;
+ed.addEventListener('beforeinput',e=>{if(!S)return;const c=coverEls();if(!c.length&&!backEls().length)return;
  const s=getSelection();const r=(e.getTargetRanges&&e.getTargetRanges()[0])||(s.rangeCount?s.getRangeAt(0):null);if(!r)return;
  const a=blkOf(r.startContainer,r.startOffset),b=blkOf(r.endContainer,r.endOffset);if(!a||!b)return;
- if(c.includes(a)!==c.includes(b)){e.preventDefault();msg('La carátula es una sección aparte: no se mezcla con el documento')}},true);
-ed.addEventListener('keydown',e=>{if(!S||(e.key!=='Backspace'&&e.key!=='Delete'))return;const c=coverEls();if(!c.length)return;
+ if(zoneOf(a)!==zoneOf(b)){e.preventDefault();msg('La carátula y la contratapa son secciones aparte: no se mezclan con el documento')}},true);
+ed.addEventListener('keydown',e=>{if(!S||(e.key!=='Backspace'&&e.key!=='Delete'))return;const c=coverEls(),bk=backEls();if(!c.length&&!bk.length)return;
  const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return;const r=s.getRangeAt(0);const blk=blkOf(r.startContainer,r.startOffset);if(!blk)return;
  const t=document.createRange();t.selectNodeContents(blk);
  if(e.key==='Backspace'&&!c.includes(blk)&&blocks().find(x=>!c.includes(x))===blk){t.setEnd(r.startContainer,r.startOffset);if(!t.toString().replace(/​/g,'')){e.preventDefault()}}
- if(e.key==='Delete'&&blk===c[c.length-1]){t.setStart(r.startContainer,r.startOffset);if(!t.toString().replace(/​/g,'')){e.preventDefault()}}},true);
-ed.addEventListener('input',()=>{if(!S)return;const c0=coverEls();if(!c0.length)return;const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);
+ if(e.key==='Delete'&&c.length&&blk===c[c.length-1]){t.setStart(r.startContainer,r.startOffset);if(!t.toString().replace(/\u200b/g,'')){e.preventDefault()}}
+ if(bk.length){const t2=document.createRange();t2.selectNodeContents(blk);
+  if(e.key==='Backspace'&&blk===bk[0]){t2.setEnd(r.startContainer,r.startOffset);if(!t2.toString().replace(/\u200b/g,''))e.preventDefault()}
+  const lastBody=blocks()[blocks().indexOf(bk[0])-1];if(e.key==='Delete'&&blk===lastBody){t2.setStart(r.startContainer,r.startOffset);if(!t2.toString().replace(/\u200b/g,''))e.preventDefault()}}},true);
+ed.addEventListener('input',()=>{if(!S)return;const bk0=backEls();{const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);if(blk&&bk0.includes(blk)){clearTimeout(pgT);zoom();if(BACKN>backPages()){document.execCommand('undo');zoom();msg(backPages()<2?'La contratapa está llena. Si necesitás más lugar, elegí 2 páginas.':'La contratapa está llena (2 páginas).','err')}return}}
+ const c0=coverEls();if(!c0.length)return;const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);
  if(!blk||!c0.includes(blk)&&!(blk.dataset.pstyle||'').startsWith('DlfCov'))return;
  normCover();clearTimeout(pgT);zoom();
  if(COVN>coverPages()){document.execCommand('undo');normCover();zoom();msg(coverPages()<2?'La carátula está llena. Si necesitás más lugar, elegí 2 páginas en Carátula.':'La carátula está llena (2 páginas).','err')}});
@@ -1751,6 +1810,9 @@ function fillExample(kind){
  dirty();layout();sync();
 }
 $('#cvSeg').addEventListener('mousedown',e=>e.preventDefault());
+for(const id of ['#bkSeg','#bkPg'])$(id).addEventListener('mousedown',e=>e.preventDefault());
+$('#bkSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const on=b.dataset.v==='1';if(on===!!backEls().length)return;setBack(on);msg(on?'Contratapa agregada al final: editá los textos de ejemplo':'Contratapa quitada','ok')});
+$('#bkPg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)setBackPages(+b.dataset.v)});
 $('#cvPg').addEventListener('mousedown',e=>e.preventDefault());
 $('#cvPg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)setCoverPages(+b.dataset.v)});
 $('#pExChk').checked=!!V.presetEx;$('#pExChk').addEventListener('change',e=>{V.presetEx=e.target.checked;saveV()});
@@ -1768,8 +1830,11 @@ function renderSide(){
  let curLbl='';for(const b of $('#sStyles').children){const on=b.dataset.v===cur;b.classList.toggle('on',on);if(on)curLbl=b.querySelector('b').textContent}
  $('#stStyle').textContent=curLbl;
  $('#stPreset').textContent=S.preset||'—';
- {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);$('#stCov').textContent=on?'Sí':'—';
+ {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);
   const k=S.pkind||'';const nm={judicial:'escrito judicial',tesis:'tesis',apa:'APA',guion:'guion de cine',carta:'nota',cv:'CV'}[k];
+  {const bo=backEls().length>0,bp=backPages();for(const b of $('#bkSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===bo);$('#bkPgRow').hidden=!bo;for(const b of $('#bkPg').children)b.classList.toggle('on',+b.dataset.v===bp);
+   $('#bkNote').textContent=(bo&&BACKN>bp?`Ojo: la contratapa ocupa ${BACKN} páginas. `:'')+'Cierre del libro o trabajo, en una sección aparte al final: sin encabezado ni pie y sin contar en la numeración.';
+   $('#stCov').textContent=[on?'Carátula':'',bo?'Contratapa':''].filter(Boolean).join(' + ')||'—'}
   const np=coverPages();$('#cvPgRow').hidden=!on;for(const b of $('#cvPg').children)b.classList.toggle('on',+b.dataset.v===np);
   $('#cvNote').textContent=(on&&COVN>np?`Ojo: la carátula ocupa ${COVN} páginas, se pasó de largo. `:'')+(on?'Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula':'Portada editable en una sección aparte')+(nm?` · ejemplo de ${nm}.`:'.');
   $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm+' ahora'}
@@ -1939,7 +2004,7 @@ async function exportPages(kind,which){
 }
 
 document.addEventListener('contextmenu',e=>{const t=e.target;if(ed.contains(t))return;if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;e.preventDefault()});
-window.__dbg={coverEls:()=>coverEls(),blocks:()=>blocks(),covn:()=>COVN};
+window.__dbg={backEls:()=>backEls(),backn:()=>BACKN,coverEls:()=>coverEls(),blocks:()=>blocks(),covn:()=>COVN};
 newDoc();
 }
 </script>
