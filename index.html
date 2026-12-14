@@ -112,7 +112,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .dd,#cm{font-size:12px}
 .dd .it,#cm .it{font:400 12px Inter,"Segoe UI",sans-serif}
 .dd .it kbd,#cm .it kbd{font:400 11.5px Inter,"Segoe UI",sans-serif;color:#6a6a6a}
-#sbar{font-size:11.5px}
+#sbar{font-size:12.5px;min-height:30px}#sbar>span{padding:5px 8px}#sbar .zc select{font-size:12.5px;height:22px}#sbar .zc button{width:22px;height:22px;font-size:15px}#zRange{width:110px;accent-color:var(--acc)}#sbar .ver{border-right:0;border-left:1px solid var(--line);color:var(--mut);font-variant-numeric:tabular-nums}
 #sbar .zc select{font:400 11.5px Inter,"Segoe UI",sans-serif}
 #side{font-size:12px}
 #side .li .tx b{font-size:12px}
@@ -124,7 +124,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4gPHRpdGxlPkRvY1ggTGl0ZSBGYXN0PC90aXRsZT4gPGRlZnM+IDxtYXNrIGlkPSJwZW5jaWwtY3V0b3V0IiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBtYXNrQ29udGVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiPiA8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0id2hpdGUiLz4gPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTMuOTg5IDk0LjcpIHJvdGF0ZSgtNDUpIHNjYWxlKDEuMzg5NCkiPiA8cGF0aCBkPSJNMCAwIEwxMSAtNiBIMzcgUTQwIC02IDQwIC0zIFYzIFE0MCA2IDM3IDYgSDExIFoiIGZpbGw9ImJsYWNrIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjguMjA0OCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPiA8cmVjdCB4PSItNDAiIHk9IjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9ImJsYWNrIi8+IDwvZz4gPC9tYXNrPiA8L2RlZnM+IDxnIG1hc2s9InVybCgjcGVuY2lsLWN1dG91dCkiPiA8cGF0aCBkPSJNMjIuNSA2LjUgSDU2IEw3Ni41IDI3IFY4NyBRNzYuNSA5MyA3MC41IDkzIEgyMi41IFExNi41IDkzIDE2LjUgODcgVjEyLjUgUTE2LjUgNi41IDIyLjUgNi41IFoiIHN0cm9rZT0iIzE2QzhFQyIgc3Ryb2tlLXdpZHRoPSI1Ljg1OTM3NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+IDxwYXRoIGQ9Ik01NiA2LjUgVjIxIFE1NiAyNyA2MiAyNyBINzYuNSIgc3Ryb2tlPSIjMTZDOEVDIiBzdHJva2Utd2lkdGg9IjUuODU5Mzc1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4gPHJlY3QgeD0iMjciIHk9IjM1IiB3aWR0aD0iMzguNSIgaGVpZ2h0PSI2LjIiIHJ4PSIzLjEiIGZpbGw9IiNGNEM0NDMiLz4gPHJlY3QgeD0iMjciIHk9IjQ3LjUiIHdpZHRoPSIzOC41IiBoZWlnaHQ9IjYuMiIgcng9IjMuMSIgZmlsbD0iI0Y0QzQ0MyIvPiA8cmVjdCB4PSIyNyIgeT0iNjAiIHdpZHRoPSIzOC41IiBoZWlnaHQ9IjYuMiIgcng9IjMuMSIgZmlsbD0iI0Y0QzQ0MyIvPiA8cmVjdCB4PSIyNyIgeT0iNzIuNSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjYuMiIgcng9IjMuMSIgZmlsbD0iI0Y0QzQ0MyIvPiA8L2c+IDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUzLjk4OSA5NC43KSByb3RhdGUoLTQ1KSBzY2FsZSgxLjM4OTQpIj4gPHBhdGggZD0iTTAgMCBMMTEgLTYgSDM3IFE0MCAtNiA0MCAtMyBWMyBRNDAgNiAzNyA2IEgxMSBaIiBzdHJva2U9IiMxNkM4RUMiIHN0cm9rZS13aWR0aD0iMi43MzQ5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+IDxwYXRoIGQ9Ik0wIDAgTDExIC02IFY2IFogTTMxIC02IEgzNyBRNDAgLTYgNDAgLTMgVjMgUTQwIDYgMzcgNiBIMzEgWiIgZmlsbD0iIzE2QzhFQyIvPiA8L2c+IDwvc3ZnPg==" alt="" width="18" height="18">
     <button data-m="archivo">Archivo</button><button data-m="edicion">Edición</button><button data-m="formato">Formato</button><button data-m="ver">Ver</button><button data-m="ayuda">Ayuda</button>
     <span class="fname" id="sName2">DocX Lite Fast</span>
-    <button class="thm" id="bTheme" title="Cambiar a modo día"></button>
+    <button class="thm lng" id="bLang" title="Cambiar a inglés">ES</button><button class="thm" id="bTheme" title="Cambiar a modo día"></button>
   </nav>
   <div class="tb">
     <span class="grip"></span>
@@ -141,7 +141,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <span class="sep"></span>
     <button id="bPage" title="Tamaño de hoja, márgenes y fuente base"><svg style="vertical-align:-3px;margin-right:5px" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx=".5"/><rect x="5.2" y="3.7" width="5.6" height="8.6" stroke-dasharray="1.4 1.4"/></svg>Página…</button>
     <span class="sp"></span>
-    <span class="zg"><button class="ic vb" data-vz="pagew" data-vp="stack" title="Ancho de página"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="4.5" y="2.5" width="9" height="12" rx=".5"/><path d="M1 8h3M14 8h3M2.5 6.5 1 8l1.5 1.5M15.5 6.5 17 8l-1.5 1.5"/></svg></button><button class="ic vb" data-vz="whole" data-vp="stack" title="Página completa (una)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="1.5" width="8" height="13" rx=".5"/></svg></button><button class="ic vb" data-vz="whole" data-vp="side" title="Dos páginas lado a lado"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.5" y="2.5" width="6.5" height="11" rx=".5"/><rect x="10" y="2.5" width="6.5" height="11" rx=".5"/></svg></button><button class="ic vb" data-vz="four" data-vp="side" title="Cuatro páginas en fila"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x=".5" y="4.5" width="3.6" height="7"/><rect x="5" y="4.5" width="3.6" height="7"/><rect x="9.4" y="4.5" width="3.6" height="7"/><rect x="13.9" y="4.5" width="3.6" height="7"/></svg></button><span class="sep"></span><select id="sPgMode" title="Distribución de páginas"><option value="auto">Auto</option><option value="stack">Vertical</option><option value="side">Lado a lado</option></select><button class="ic zb" id="zMinus" title="Alejar (Ctrl+rueda)">−</button><select id="fZoom" title="Zoom"><option value="fit">Ajustar</option><option value="pagew">Ancho de página</option><option value="textw">Ancho de texto</option><option value="whole">Página completa</option><option value="four">4 páginas</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button class="ic zb" id="zPlus" title="Acercar (Ctrl+rueda)">+</button></span>
+    <span class="zg"><button class="ic vb" data-vz="pagew" data-vp="stack" title="Ancho de página"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="4.5" y="2.5" width="9" height="12" rx=".5"/><path d="M1 8h3M14 8h3M2.5 6.5 1 8l1.5 1.5M15.5 6.5 17 8l-1.5 1.5"/></svg></button><button class="ic vb" data-vz="whole" data-vp="stack" title="Página completa (una)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="1.5" width="8" height="13" rx=".5"/></svg></button><button class="ic vb" data-vz="whole" data-vp="side" title="Dos páginas lado a lado"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.5" y="2.5" width="6.5" height="11" rx=".5"/><rect x="10" y="2.5" width="6.5" height="11" rx=".5"/></svg></button><button class="ic vb" data-vz="four" data-vp="side" title="Cuatro páginas en fila"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x=".5" y="4.5" width="3.6" height="7"/><rect x="5" y="4.5" width="3.6" height="7"/><rect x="9.4" y="4.5" width="3.6" height="7"/><rect x="13.9" y="4.5" width="3.6" height="7"/></svg></button><button class="ic vb" data-vz="pagew" data-vp="grid2" title="De a dos páginas por fila (dos, abajo dos más…)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="3.5" y=".8" width="5" height="6.4"/><rect x="9.5" y=".8" width="5" height="6.4"/><rect x="3.5" y="8.8" width="5" height="6.4"/><rect x="9.5" y="8.8" width="5" height="6.4"/></svg></button><button class="ic vb" data-vz="pagew" data-vp="grid4" title="De a cuatro páginas por fila (cuatro, abajo cuatro más…)"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x=".5" y="1.5" width="3.6" height="5.6"/><rect x="5" y="1.5" width="3.6" height="5.6"/><rect x="9.4" y="1.5" width="3.6" height="5.6"/><rect x="13.9" y="1.5" width="3.6" height="5.6"/><rect x=".5" y="8.9" width="3.6" height="5.6"/><rect x="5" y="8.9" width="3.6" height="5.6"/><rect x="9.4" y="8.9" width="3.6" height="5.6"/><rect x="13.9" y="8.9" width="3.6" height="5.6"/></svg></button><select id="sPgMode" hidden><option value="auto">Auto</option><option value="stack">Vertical</option><option value="side">Lado a lado</option><option value="grid2">grid2</option><option value="grid4">grid4</option></select><span class="sep"></span><button class="ic zb" id="zMinus" title="Alejar (Ctrl+rueda)">−</button><select id="fZoom" title="Zoom"><option value="fit">Ajustar</option><option value="pagew">Ancho de página</option><option value="textw">Ancho de texto</option><option value="whole">Página completa</option><option value="four">4 páginas</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button class="ic zb" id="zPlus" title="Acercar (Ctrl+rueda)">+</button></span>
     <span class="sep"></span>
     <button id="bNew" hidden></button><button id="bOpen" hidden></button>
     <button class="xb" id="bPdf" title="Exportar a PDF">PDF<i>▾</i></button>
@@ -301,6 +301,7 @@ html[data-theme=light] #side .pg{box-shadow:0 0 0 1px #aaa,2px 2px 0 1px rgba(0,
 html[data-theme=light] #msg.ok,html[data-theme=light] #side .st.ok{color:#2e7d4f}
 html[data-theme=light] #msg.err{color:#c0392b}
 html[data-theme=light] dialog::backdrop{background:rgba(0,0,0,.2)}
+#mb .thm.lng{width:auto;padding:0 6px;font:600 10.5px Inter,"Segoe UI",sans-serif;letter-spacing:.06em;border:1px solid var(--line)}
 #mb .thm{width:26px;height:22px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:4px;display:grid;place-items:center;padding:0;margin-left:4px}
 #mb .thm:hover{background:var(--btn-hi);color:var(--ink)}
 </style>
@@ -356,7 +357,7 @@ html[data-theme=light] dialog::backdrop{background:rgba(0,0,0,.2)}
   <span id="sWords">0 palabras</span>
   <span id="sInfo" hidden></span>
   <span id="msg"></span>
-  <span class="zc"><select id="sView" title="Vista"><option value="print">Impresión</option><option value="web">Web</option><option value="draft">Borrador</option></select><b id="zPct">100%</b></span>
+  <span class="zc"><select id="sView" title="Vista"><option value="print">Impresión</option><option value="web">Web</option><option value="draft">Borrador</option></select><button id="zMinus2" title="Alejar">−</button><input id="zRange" type="range" min="25" max="300" step="5" value="100" aria-label="Zoom"><button id="zPlus2" title="Acercar">+</button><b id="zPct">100%</b></span><span class="ver" id="sVer" title="Versión de la app"></span>
 </div>
 </div>
 <input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -586,7 +587,7 @@ async function load(zip,name){
   const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',svg:'image/svg+xml',webp:'image/webp',emf:'image/emf',wmf:'image/wmf'}[ext]||'application/octet-stream';
   S.media[r.getAttribute('Id')]=URL.createObjectURL(new Blob([await f.async('uint8array')],{type:mime}))}
  await loadFonts(zip,tgt('/fontTable'));
- fillSelects();render();S.covAtLoad=coverEls().length>0;
+ fillSelects();render();S.covAtLoad=coverEls().length>0;S.covWant=coverEls().length?Math.max(1,Math.min(2,COVN)):null;S.bkWant=backEls().length?Math.max(1,Math.min(2,BACKN)):null;
  if(S.backSrcI!==undefined){const b=ed.querySelector(`:scope>[data-i="${S.backSrcI}"]`);if(b)delete b.dataset.sect}
  $('#sName').textContent=name;$('#sName2').textContent=name;words();msg('Abierto','ok');
  {const p0=ed.querySelector('p:not(.lock)');if(p0){const r=document.createRange();r.setStart(p0,0);r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();sync()}}
@@ -899,10 +900,100 @@ const SUN_I='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke=
 function applyTheme(){const l=V.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';const b=document.getElementById('bTheme');if(b){b.innerHTML=l?MOON_I:SUN_I;b.title=l?'Cambiar a modo noche':'Cambiar a modo día'}}
 try{const o=JSON.parse(localStorage.getItem('dlf-view')||'{}');if(!o.v){o.ui='1'}if(!o.v||o.v<3){o.spell=false;o.v=3}Object.assign(V,o)}catch(e){}
 applyTheme();
+/* ---------- idioma de la interfaz (ES / EN) ---------- */
+const TXT_EN={
+'Archivo':'File','Edición':'Edit','Formato':'Format','Ver':'View','Ayuda':'Help','Nuevo':'New','Abrir…':'Open…','Guardar .docx':'Save .docx','Guardar':'Save',
+'Deshacer':'Undo','Rehacer':'Redo','Cortar':'Cut','Copiar':'Copy','Pegar':'Paste','Seleccionar todo':'Select all','Negrita':'Bold','Cursiva':'Italic','Subrayado':'Underline','Borrar formato':'Clear formatting',
+'Configurar página…':'Page setup…','Página…':'Page…','Panel lateral':'Side panel','Regla':'Ruler','Pantalla completa':'Full screen','Revisión ortográfica':'Spell check','Ventana: ajustar al contenido':'Window: fit to content',
+'Modo día (interfaz clara)':'Day mode (light interface)','Acerca de DocX Lite Fast':'About DocX Lite Fast','Interfaz':'Interface','Zoom':'Zoom',
+'Abrir (Ctrl+O)':'Open (Ctrl+O)','Guardar .docx (Ctrl+S)':'Save .docx (Ctrl+S)','Cortar (Ctrl+X)':'Cut (Ctrl+X)','Copiar (Ctrl+C)':'Copy (Ctrl+C)','Pegar (Ctrl+V)':'Paste (Ctrl+V)','Deshacer (Ctrl+Z)':'Undo (Ctrl+Z)','Rehacer (Ctrl+Y)':'Redo (Ctrl+Y)',
+'Negrita (Ctrl+B)':'Bold (Ctrl+B)','Cursiva (Ctrl+I)':'Italic (Ctrl+I)','Subrayado (Ctrl+U)':'Underline (Ctrl+U)','Alinear a la izquierda':'Align left','Centrar':'Center','Alinear a la derecha':'Align right','Justificar':'Justify',
+'Agrandar fuente':'Grow font','Achicar fuente':'Shrink font','Agrandar fuente (Ctrl+Shift+>)':'Grow font (Ctrl+Shift+>)','Achicar fuente (Ctrl+Shift+<)':'Shrink font (Ctrl+Shift+<)',
+'Mayúscula automática al empezar una oración':'Automatic capital at the start of a sentence','Mayúscula automática activada':'Automatic capitals on','Mayúscula automática desactivada':'Automatic capitals off',
+'Estilo':'Style','Estilo de párrafo':'Paragraph style','Fuente':'Font','Tamaño':'Size','Interlineado':'Line spacing','Espacio después':'Space after','Espacio después del párrafo':'Space after paragraph','Después':'After','Alineación':'Alignment','Alinear':'Align',
+'Ancho de página':'Page width','Ancho de texto':'Text width','Página completa':'Whole page','Página completa (una)':'Whole page (one)','Dos páginas lado a lado':'Two pages side by side','Cuatro páginas en fila':'Four pages in a row','4 páginas':'4 pages','Ajustar':'Fit','Ajustar (100% o menos)':'Fit (100% or less)',
+'De a dos páginas por fila (dos, abajo dos más…)':'Two pages per row (two, then two more below…)','De a cuatro páginas por fila (cuatro, abajo cuatro más…)':'Four pages per row (four, then four more below…)',
+'Alejar':'Zoom out','Acercar':'Zoom in','Alejar (Ctrl+rueda)':'Zoom out (Ctrl+wheel)','Acercar (Ctrl+rueda)':'Zoom in (Ctrl+wheel)','Vista':'View','Impresión':'Print','Web':'Web','Borrador':'Draft','Diseño de impresión':'Print layout','Diseño web':'Web layout',
+'Páginas: automático (dos si entran)':'Pages: automatic (two if they fit)','Páginas: una debajo de otra':'Pages: one below the other','Páginas: lado a lado':'Pages: side by side','Versión de la app':'App version',
+'Cambiar a modo día':'Switch to day mode','Cambiar a modo noche':'Switch to night mode','Cambiar a inglés':'Switch to English','Cambiar a español':'Switch to Spanish',
+'Exportar a PDF':'Export to PDF','Exportar a JPG':'Export to JPG','PDF · todas las páginas':'PDF · all pages','PDF · página actual':'PDF · current page','JPG · página actual':'JPG · current page','JPG · todas las páginas (.zip)':'JPG · all pages (.zip)','Solo la página':'Only page',
+'Texto seleccionable':'Selectable text','Solo imagen (no seleccionable)':'Image only (not selectable)','Como el PDF de Word: el texto se puede seleccionar, copiar y buscar':'Like Word’s PDF: text can be selected, copied and searched','Cada página es solo una imagen: no se puede copiar el texto':'Each page is just an image: text can’t be copied',
+'Hoja':'Sheet','Hoja:':'Sheet:','página':'page','páginas':'pages','palabras':'words','Abierto':'Opened','PDF exportado':'PDF exported','JPG exportado':'JPG exported','Exportación cancelada':'Export cancelled','Guardado cancelado':'Save cancelled','Preset guardado':'Preset saved','Página actualizada':'Page updated',
+'Estilos':'Styles','Presets':'Presets','Párrafo':'Paragraph','Encabezado y pie':'Header & footer','Compatibilidad':'Compatibility','Carátula y contratapa':'Cover & back cover','Carátula':'Cover','Contratapa':'Back cover',
+'+ Guardar formato actual como estilo':'+ Save current formatting as style','+ Guardar actual como preset':'+ Save current as preset','Guarda el formato del párrafo actual como un estilo nuevo (queda para este preset)':'Saves the current paragraph formatting as a new style (kept for this preset)',
+'Cargar texto de ejemplo al aplicar un preset':'Load sample text when applying a preset','Cargar ejemplo del preset':'Load preset sample','Reemplaza el contenido por un ejemplo del preset para modificar':'Replaces the content with a preset sample to edit','Quitar este estilo guardado':'Remove this saved style','Borrar preset':'Delete preset',
+'Guardar la configuración actual como preset':'Save current settings as a preset','Guardar preset':'Save preset','Guarda la hoja, los márgenes y la fuente base actuales.':'Saves the current sheet, margins and base font.','Nombre':'Name',
+'No':'No','Sí, al inicio':'At the start','Sí, al final':'At the end','Páginas':'Pages','Agrega una segunda página (dorso: dedicatoria, sinopsis, créditos…)':'Adds a second page (reverse: dedication, synopsis, credits…)',
+'Portada editable en una sección aparte':'Editable cover in a separate section','Portada editable en una sección aparte: no mueve el documento y la numeración empieza en 1 después de ella.':'Editable cover in a separate section: it doesn’t move the document, and numbering starts at 1 after it.',
+'Cierre del libro o trabajo, en una sección aparte al final: sin encabezado ni pie y sin contar en la numeración.':'Closing pages of the book or paper, in a separate section at the end: no header or footer and not counted in the numbering.',
+'Encabezado':'Header','Pie':'Footer','Izq.':'Left','Centro':'Center','Der.':'Right','Sin encabezado':'No header','Sin pie de página':'No footer','Numeración':'Numbering','Visible':'Visible','la página':'page','es la 1':'is number 1','desde la página':'from page',
+'Doble faz: en las páginas pares invertir izquierda y derecha (como libros y revistas)':'Double-sided: swap left and right on even pages (like books and magazines)',
+'Sin encabezado ni pie':'No header or footer','Número abajo al centro':'Number at bottom center','Página X de Y abajo a la derecha':'Page X of Y at bottom right','Número arriba a la derecha':'Number at top right','Título arriba · número abajo':'Title on top · number at bottom',
+'Esto reemplaza el encabezado y el pie que trae el documento. ¿Seguir?':'This replaces the document’s header and footer. Continue?',
+'Tamaño de hoja, márgenes y fuente base':'Sheet size, margins and base font','Tamaño':'Size','Superior':'Top','Inferior':'Bottom','Izquierdo':'Left','Derecho':'Right','Simétricos':'Mirrored','Fuente base':'Base font','Tamaño base':'Base size','Orientación':'Orientation','Vertical':'Portrait','Horizontal':'Landscape',
+'Superior (cm)':'Top (cm)','Inferior (cm)':'Bottom (cm)','Izquierdo (cm)':'Left (cm)','Derecho (cm)':'Right (cm)','Ancho (cm)':'Width (cm)','Alto (cm)':'Height (cm)','Interior (cm)':'Inside (cm)','Exterior (cm)':'Outside (cm)',
+'Los cuatro márgenes iguales':'All four margins equal','Márgenes simétricos (doble faz: interior / exterior)':'Mirrored margins (double-sided: inside / outside)','Fuente base (Normal)':'Base font (Normal)',
+'La fuente base cambia el estilo Normal del documento, igual que “Establecer como predeterminado” en Word.':'The base font changes the document’s Normal style, like “Set as default” in Word.',
+'Aplicar':'Apply','Cancelar':'Cancel','Cerrar':'Close','Página':'Page','Personalizado':'Custom','Carta (21,59 × 27,94 cm)':'Letter (21.59 × 27.94 cm)','Oficio (21,59 × 35,56 cm)':'Legal (21.59 × 35.56 cm)','A4 (21 × 29,7 cm)':'A4 (21 × 29.7 cm)','Carta':'Letter','Oficio':'Legal','Sí (doble faz)':'Yes (double-sided)',
+'Intactos':'Untouched','Editados':'Edited','Protegidos':'Protected','Los párrafos intactos se guardan byte por byte como en el original.':'Untouched paragraphs are saved byte for byte as in the original.','✓ Word':'✓ Word',
+'Shift + clic derecho: sugerencias de ortografía':'Shift + right click: spelling suggestions','Arrastrá para cambiar el ancho (doble clic: automático)':'Drag to change the width (double click: automatic)','Arrastrá para cambiar el ancho del panel':'Drag to change the panel width',
+'Hay cambios sin guardar. ¿Descartarlos?':'There are unsaved changes. Discard them?','Elegí un archivo .docx':'Choose a .docx file','El formato .doc viejo no está soportado: guardalo como .docx en Word.':'The old .doc format isn’t supported: save it as .docx in Word.','no es un documento de Word':'is not a Word document',
+'Armando el archivo…':'Building the file…','No se pudo cargar la librería de PDF (sin internet)':'Couldn’t load the PDF library (no internet)','El navegador no permite pantalla completa acá':'The browser doesn’t allow full screen here','El navegador no deja pegar desde el menú: usá Ctrl+V':'The browser doesn’t allow pasting from the menu: use Ctrl+V',
+'Revisión ortográfica activada':'Spell check on','Revisión ortográfica desactivada':'Spell check off','Carátula agregada: editá los textos de ejemplo directamente en la hoja':'Cover added: edit the sample text right on the page','Carátula quitada':'Cover removed',
+'Contratapa agregada al final: editá los textos de ejemplo':'Back cover added at the end: edit the sample text','Contratapa quitada':'Back cover removed','La carátula está llena (2 páginas).':'The cover is full (2 pages).','La contratapa está llena (2 páginas).':'The back cover is full (2 pages).',
+'Se activó la página 2 de la carátula: el documento empieza en la siguiente':'Cover page 2 turned on: the document starts on the next page','Se activó la página 2 de la contratapa':'Back cover page 2 turned on',
+'La carátula y la contratapa son secciones aparte: no se mezclan con el documento':'The cover and back cover are separate sections: they don’t mix with the document',
+'La carátula ocupa 2 páginas: borrá texto para dejarla en 1':'The cover takes 2 pages: delete text to bring it back to 1','La contratapa ocupa 2 páginas: borrá texto para dejarla en 1':'The back cover takes 2 pages: delete text to bring it back to 1',
+'Ejemplo cargado: reemplazá los textos por los tuyos':'Sample loaded: replace the text with your own','Elegí primero un preset con ejemplo (judicial, tesis, APA, guion, carta o CV)':'First choose a preset with a sample (legal, thesis, APA, screenplay, letter or CV)',
+'¿Reemplazar el contenido del documento por el ejemplo del preset? La carátula se mantiene.':'Replace the document content with the preset sample? The cover stays.','Poné el cursor en un párrafo con el formato que querés guardar':'Put the cursor in a paragraph with the formatting you want to save',
+'Guardar estilo':'Save style','documentos sin preset':'documents without a preset','este preset':'this preset',
+'Escrito judicial (CABA / Nación)':'Legal brief (Argentina — CABA / Nación)','Escrito judicial (Pcia. de Buenos Aires)':'Legal brief (Argentina — Buenos Aires Province)','Tesis / trabajo final (universidad)':'Thesis / final paper (university)','Monografía / TP (normas APA 7)':'Paper (APA 7 style)',
+'Guion de cine (formato estándar)':'Screenplay (standard format)','Guion de cine (A4)':'Screenplay (A4)','Nota o carta formal':'Formal note or letter','Currículum (CV)':'Résumé (CV)','Escrito formal':'Formal document','Carta comercial':'Business letter','Apunte compacto':'Compact notes','Oficio a doble espacio':'Legal size, double spaced',
+'Normal':'Normal','Título':'Title','Título 1':'Heading 1','Título 2':'Heading 2','Título 3':'Heading 3','Título 4':'Heading 4','Subtítulo':'Subtitle','Párrafo de lista':'List paragraph','Sin espaciado':'No spacing',
+'Escena (encabezado)':'Scene heading','Acción':'Action','Personaje':'Character','Acotación (parentético)':'Parenthetical','Diálogo':'Dialogue','Transición':'Transition',
+'Objeto / sumilla':'Subject line','Destinatario (Señor Juez:)':'Addressee (Your Honor:)','Título de sección (I. OBJETO)':'Section title (I. SUBJECT)','Cierre (Será Justicia)':'Closing','Capítulo':'Chapter','Cita en bloque':'Block quote','Título (APA nivel 1)':'Title (APA level 1)','Referencia (sangría francesa)':'Reference (hanging indent)',
+'Datos de contacto':'Contact details','Sección (Experiencia, Estudios…)':'Section (Experience, Education…)','Puesto o título':'Job or degree','Fecha':'Date','Saludo':'Greeting','Firma':'Signature',
+'Carátula · institución':'Cover · institution','Carátula · título':'Cover · title','Carátula · subtítulo':'Cover · subtitle','Carátula · dato':'Cover · detail','Carátula · pie':'Cover · footer','Carátula · título del guion':'Cover · screenplay title','Carátula · contacto (1ª línea)':'Cover · contact (1st line)','Carátula · contacto':'Cover · contact','Carátula · texto':'Cover · text',
+'Escribí {pág} y {total} para los números de página. Las páginas se cuentan después de la carátula.':'Type {pág} and {total} for page numbers. Pages are counted after the cover.','Menú':'Menu','Panel':'Panel','Auto':'Auto','Automático':'Automatic','Lado a lado':'Side by side','Distribución de páginas':'Page layout','Justificado':'Justified','Izquierda':'Left','Derecha':'Right'
+};
+const TXT_RX=[
+ [/^(\d+) páginas?$/,(m,a)=>a+(a==='1'?' page':' pages')],[/^(\d[\d.]*) palabras?$/,(m,a)=>a+' words'],[/^(\d+) bloque\(s\) protegidos$/,(m,a)=>a+' protected block(s)'],
+ [/^Guardado · (\d+) bloque\(s\) intactos, (\d+) reescrito\(s\)$/,(m,a,b)=>`Saved · ${a} block(s) untouched, ${b} rewritten`],
+ [/^Página (\d+) de (\d+)…$/,(m,a,b)=>`Page ${a} of ${b}…`],[/^Preset aplicado: (.*)$/,(m,a)=>'Preset applied: '+tr(a)],[/^Estilo guardado: (.*)$/,(m,a)=>'Style saved: '+a],
+ [/^No se pudo abrir: (.*)$/,(m,a)=>'Couldn’t open: '+a],[/^No se pudo exportar: (.*)$/,(m,a)=>'Couldn’t export: '+a],[/^Error al guardar: (.*)$/,(m,a)=>'Error saving: '+a],
+ [/^¿Aplicar “(.*)”\? Cambia la hoja, los márgenes y la fuente base de todo el documento\.(.*)$/,(m,a,b)=>`Apply “${tr(a)}”? It changes the sheet, margins and base font of the whole document.`+(b?' It also replaces the text with the preset sample (the cover stays).':'')],
+ [/^Cargar ejemplo de (.*) ahora$/,(m,a)=>'Load '+tr(a)+' sample now'],
+ [/^Versión (.*)$/,(m,a)=>'Version '+a],[/^Ojo: la carátula ocupa (\d+) páginas, se pasó de largo\. (.*)$/,(m,a,b)=>`Heads up: the cover takes ${a} pages. `+tr(b)],[/^Ojo: la contratapa ocupa (\d+) páginas\. (.*)$/,(m,a,b)=>`Heads up: the back cover takes ${a} pages. `+tr(b)],
+ [/^Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula(.*)$/,(m,a)=>'Separate section: what you change here doesn’t move the document, and numbering starts at 1 after the cover'+tr2(a)],
+ [/^Portada editable en una sección aparte(.*)$/,(m,a)=>'Editable cover in a separate section'+tr2(a)],
+ [/^Toma la fuente, el tamaño, la alineación y los espacios del párrafo donde está el cursor\. Queda guardado para (.*)\.$/,(m,a)=>`Takes the font, size, alignment and spacing from the paragraph with the cursor. It’s kept for ${tr(a)}.`]
+];
+const TXT_W={'izq.':'left','der.':'right','centro':'center','just.':'just.','sim.':'mirr.','Carta':'Letter','Oficio':'Legal','negrita':'bold','cursiva':'italic','encabezado':'header','pie':'footer','márgenes':'margins','simétricos':'mirrored','horizontal':'landscape','ejemplo de':'sample:','escrito judicial':'legal brief','tesis':'thesis','guion de cine':'screenplay','nota':'letter'};
+function tr2(t){return t.replace(/ · ejemplo de (.*)\.$/,(m,a)=>' · '+(TXT_W[a]||a)+' sample.')}
+function tr(t){const k=t.trim();if(!k)return t;let r=TXT_EN[k];
+ if(r==null)for(const [rx,f] of TXT_RX){const m=k.match(rx);if(m){r=f(...m);break}}
+ if(r==null&&/ · |: | — /.test(k)){const parts=k.split(/( · |: | — )/);let any=false;const o=parts.map(x=>{if(x===' · '||x===': '||x===' — ')return x;const y=TXT_EN[x]??TXT_W[x]??(TXT_EN[x.replace(/\s+$/,'')]);if(y!=null){any=true;return y}return x.split(' ').map(w=>{const z=TXT_W[w];if(z!=null){any=true;return z}return w}).join(' ')});if(any)r=o.join('')}
+ if(r==null)return t;return t.replace(k,r)}
+let LANG=(()=>{try{return localStorage.getItem('dlf-lang')||'es'}catch(e){return 'es'}})();
+const TRA=['title','placeholder','aria-label'];let trBusy=false;
+const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('#page,script,style,#ruler,#vruler')};
+function trNode(root){
+ if(root.nodeType===3){if(skip(root))return;if(root.__es==null||(root.data!==root.__en)){root.__es=root.data}if(LANG==='en'){const t=tr(root.__es);root.__en=t;if(root.data!==t)root.data=t}else if(root.data!==root.__es){root.data=root.__es}return}
+ if(root.nodeType!==1||skip(root))return;
+ for(const el of [root,...root.querySelectorAll('[title],[placeholder],[aria-label]')]){if(el.closest('#page'))continue;el.__esA=el.__esA||{};for(const a of TRA){if(!el.hasAttribute(a))continue;const v=el.getAttribute(a);if(el.__esA[a]==null||v!==el.__enA?.[a])el.__esA[a]=v;el.__enA=el.__enA||{};const t=LANG==='en'?tr(el.__esA[a]):el.__esA[a];el.__enA[a]=t;if(v!==t)el.setAttribute(a,t)}}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());)trNode(n)}
+const trObs=new MutationObserver(ms=>{if(trBusy)return;trBusy=true;try{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else for(const n of m.addedNodes)trNode(n)}}finally{trBusy=false}});
+function applyLang(){document.documentElement.lang=LANG;trBusy=true;try{trNode(document.body)}finally{trBusy=false}
+ const b=document.getElementById('bLang');if(b){b.textContent=LANG==='en'?'EN':'ES';b.title=LANG==='en'?'Switch to Spanish':'Cambiar a inglés'}}
+trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TRA});
+
+$('#bLang').addEventListener('mousedown',e=>e.preventDefault());$('#bLang').onclick=()=>{LANG=LANG==='en'?'es':'en';try{localStorage.setItem('dlf-lang',LANG)}catch(e){};applyLang()};
+applyLang();
 $('#bTheme').addEventListener('mousedown',e=>e.preventDefault());$('#bTheme').onclick=()=>{V.theme=V.theme==='light'?'dark':'light';saveV();applyTheme()};
 const saveV=()=>{try{localStorage.setItem('dlf-view',JSON.stringify(V))}catch(e){}};
 let Z=1,UIZ=1;
-const GAP=28;let PAGES=1,SIDE=false,PKEY='';
+const APP_VER='1.13';
+const GAP=28;let PAGES=1,SIDE=false,COLS=0,PKEY='';
 function layout(){
  const g=S.pg;
  const sizeName=Object.entries(SIZES).find(([k,v])=>(v[0]===g.w&&v[1]===g.h)||(v[0]===g.h&&v[1]===g.w));
@@ -956,24 +1047,28 @@ const hfNum=i=>i+1-COVN-((S.hf&&S.hf.count||1)-1);
 function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,hfNum(i)).replace(/\{total\}/gi,PAGES-COVN-BACKN-((S.hf&&S.hf.count||1)-1))}
 const hfJc=(jc,i)=>{const ev=S.hf.alt&&(i-COVN)%2===1;return ev&&jc==='left'?'right':ev&&jc==='right'?'left':jc};
 function calcCovN(G){COVN=0;BACKN=0;{const bk=backEls();if(bk.length){const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=bk[0].getBoundingClientRect();
-  const idx=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));BACKN=Math.max(0,PAGES-idx)}}
+  const idx=pageAtL((r.left-pr.left)/z+2,(r.top-pr.top)/z+2);BACKN=Math.max(0,PAGES-idx)}}
  const c=coverEls();if(!c.length)return;const nb=blocks().find(b=>!c.includes(b));if(!nb)return;const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=nb.getBoundingClientRect();
- COVN=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));COVN=Math.max(0,Math.min(PAGES-1,COVN))}
+ COVN=pageAtL((r.left-pr.left)/z+2,(r.top-pr.top)/z+2);COVN=Math.max(0,Math.min(PAGES-1,COVN))}
 function hfHtml(G,i,ml,mr){
  if(!S.hf||i<COVN||i>=PAGES-BACKN||i-COVN+1<(S.hf.show||1)||hfNum(i)<1)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
  if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':hfJc(S.hf.h.jc,i)}">${esc(hfText(S.hf.h.text,i))}</div>`;
  if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':hfJc(S.hf.f.jc,i)}">${esc(hfText(S.hf.f.text,i))}</div>`;
  return h}
+function pXY(i){const G=geo();if(!SIDE)return{x:0,y:i*(G.PH+GAP)};if(COLS)return{x:(i%COLS)*(G.PW+GAP),y:Math.floor(i/COLS)*(G.PH+GAP)};return{x:i*(G.PW+GAP),y:0}}
+// página en coordenadas de la hoja (sin zoom)
+function pageAtL(x,y){const G=geo();let i;if(!SIDE)i=Math.floor((y+GAP/2)/(G.PH+GAP));else{const c=Math.floor((x+GAP/2)/(G.PW+GAP));i=COLS?Math.floor((y+GAP/2)/(G.PH+GAP))*COLS+Math.min(c,COLS-1):c}return Math.max(0,Math.min(Math.max(0,PAGES-1),i))}
+function pageAtClient(cx,cy){const zr=zoomer.getBoundingClientRect();return pageAtL((cx-zr.left)/Z,(cy-zr.top)/Z)}
 function drawSheets(G){
  calcCovN(G);
  let h='';const mir=S.pg.mirror&&!SIDE;const sh=mir?G.ML-G.MR:0;
- for(let i=0;i<PAGES;i++){const even=mir&&i%2===1;const x=SIDE?i*(G.PW+GAP):(even?sh:0),y=SIDE?0:i*(G.PH+GAP);
+ for(let i=0;i<PAGES;i++){const even=mir&&i%2===1;const q=pXY(i);const x=SIDE?q.x:(even?sh:0),y=q.y;
   h+=`<div class="sh" style="left:${x}px;top:${y}px;width:${G.PW}px;height:${G.PH}px">${hfHtml(G,i,even?G.MR:G.ML,even?G.ML:G.MR)}</div>`}
  $('#sheets').innerHTML=h;
 }
 function layoutStack(G){
  for(const b of ed.children)b.style.breakBefore='';for(const x of ed.querySelectorAll('.pgbr'))x.style.breakAfter='';
- const es=ed.style;es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount='';es.display='flow-root';
+ const es=ed.style;es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount=es.columnHeight=es.columnWrap=es.rowGap='';es.display='flow-root';
  es.width=G.PW+'px';es.padding=`${G.MT}px ${G.MR}px ${G.MB}px ${G.ML}px`;
  paginate(G);
  const extra=S.pg.mirror&&PAGES>1?Math.max(0,G.ML-G.MR):0;
@@ -985,6 +1080,12 @@ function layoutSide(G){
  for(const x of ed.querySelectorAll('.pgbr')){x.style.height='0px';x.style.breakAfter='column'}
  const es=ed.style,cg=G.MR+GAP+G.ML;
  es.display='block';es.position='absolute';es.left=G.ML+'px';es.top=G.MT+'px';es.padding='0';es.minHeight='0';es.height=G.TH+'px';
+ es.columnHeight=es.columnWrap=es.rowGap='';
+ if(COLS){es.columnWidth='auto';es.columnCount=COLS;es.columnGap=cg+'px';es.columnFill='auto';es.columnHeight=G.TH+'px';es.columnWrap='wrap';es.rowGap=(G.MB+GAP+G.MT)+'px';es.height='auto';es.width=(COLS*G.TW+(COLS-1)*cg)+'px';
+  const pr=page.getBoundingClientRect();let mx=0;const bl=[...ed.children].filter(b=>!b.classList.contains('ghost'));
+  for(const b of bl.slice(-3))for(const r of b.getClientRects()){mx=Math.max(mx,Math.floor((r.top-pr.top-G.MT+2)/(G.PH+GAP))*COLS+Math.floor((r.left-pr.left-G.ML+2)/(G.PW+GAP)))}
+  PAGES=Math.max(1,mx+1);const rows=Math.ceil(PAGES/COLS);
+  page.style.width=(COLS*G.PW+(COLS-1)*GAP)+'px';page.style.minHeight='0';page.style.height=(rows*(G.PH+GAP)-GAP)+'px';drawSheets(G);return}
  es.columnCount='';es.columnWidth=G.TW+'px';es.columnGap=cg+'px';es.columnFill='auto';es.width=G.TW+'px';
  let n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
  // cantidad fija de columnas: con column-width (mínimo) y zoom fraccional el redondeo puede quitar una columna y ensancharlas
@@ -1001,7 +1102,7 @@ function zoom(){
   const Zb=['fit','pagew','textw','whole','four'].includes(V.zoom)?UIZ:+V.zoom;let w;
   if(V.view==='web')w=99999;
   else if(V.view==='draft')w=(G.TW+64)*Zb+220+sideW;
-  else if(V.zoom==='four'&&V.pages!=='stack')w=innerWidth-16;
+  else if(V.zoom==='four'&&V.pages!=='stack'||V.pages==='grid4')w=innerWidth-16;
   else{const one=G.PW*Zb+220+sideW,two=(2*G.PW+GAP)*Zb+130+sideW;w=V.pages!=='stack'&&two<=innerWidth-16?two:one}
   document.documentElement.style.setProperty('--pw',Math.max(w,(900+(V.panel?250:0))*UIZ)+'px');
   $('#win').style.width=V.winW&&V.view!=='web'?`min(calc(100% - 16px), ${V.winW}px)`:'';}
@@ -1012,13 +1113,14 @@ function zoom(){
  if(V.view==='print'){
   const zWhole1=Math.min(avW/G.PW,(avH-24)/G.PH);
   const base=v==='fit'?UIZ:v==='whole'?zWhole1:(v==='pagew'||v==='textw')?Infinity:+v;
-  SIDE=V.pages==='side'||v==='four'&&V.pages!=='stack'||(V.pages==='auto'&&base*(2*G.PW+GAP)<=avW);
-  const unit=SIDE?2*G.PW+GAP:G.PW;
-  Z=v==='four'?Math.min(avW/(4*G.PW+3*GAP),(avH-24)/G.PH):v==='fit'?Math.min(UIZ,avW/unit):v==='pagew'?avW/unit:v==='textw'?avW/unit*G.PW/(G.TW+48):v==='whole'?Math.min(avW/unit,(avH-24)/G.PH):+v;
+  COLS=(V.pages==='grid2'||V.pages==='grid4')&&CSS.supports('column-wrap','wrap')?(V.pages==='grid2'?2:4):0;
+  SIDE=!!COLS||V.pages==='side'||v==='four'&&V.pages!=='stack'&&!V.pages.startsWith('grid')||(V.pages==='auto'&&base*(2*G.PW+GAP)<=avW)||V.pages.startsWith('grid');
+  const unit=COLS?COLS*G.PW+(COLS-1)*GAP:SIDE?2*G.PW+GAP:G.PW;
+  Z=v==='four'&&!COLS?Math.min(avW/(4*G.PW+3*GAP),(avH-24)/G.PH):v==='fit'?Math.min(UIZ,avW/unit):v==='pagew'?avW/unit:v==='textw'?avW/unit*G.PW/(G.TW+48):v==='whole'?Math.min(avW/unit,(avH-24)/G.PH):+v;
   page.classList.add('paged');page.style.zoom=1;
   if(SIDE)layoutSide(G);else layoutStack(G);
  }else{
-  SIDE=false;page.classList.remove('paged');clearFloats();$('#sheets').innerHTML='';PAGES=1;
+  SIDE=false;COLS=0;page.classList.remove('paged');clearFloats();$('#sheets').innerHTML='';PAGES=1;
   es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount='';es.display='flow-root';es.width='';
   page.style.height='';
   if(V.view==='draft'){
@@ -1034,8 +1136,8 @@ function zoom(){
  const pwPx=page.offsetWidth;
  zoomer.style.width=pwPx*Z+'px';zoomer.style.height=page.offsetHeight*Z+'px';
  const showR=V.ruler&&V.view==='print';$('#rstrip').hidden=!showR;$('#vruler').hidden=!showR||SIDE;if(showR){ruler(Z);if(!SIDE)vruler(Z)}
- for(const b of document.querySelectorAll('.zg .vb'))b.classList.toggle('on',V.view==='print'&&V.zoom===b.dataset.vz&&(b.dataset.vz==='four'?SIDE:(b.dataset.vp==='side')===SIDE));
- const pct=Math.round(Z*100);$('#zPct').textContent=pct+'%';
+ for(const b of document.querySelectorAll('.zg .vb')){const vp=b.dataset.vp;b.classList.toggle('on',V.view==='print'&&(vp.startsWith('grid')?V.pages===vp:!COLS&&V.zoom===b.dataset.vz&&(b.dataset.vz==='four'?SIDE:(vp==='side')===SIDE)))}
+ const pct=Math.round(Z*100);{const zr=$('#zRange');if(zr&&document.activeElement!==zr)zr.value=pct}$('#zPct').textContent=pct+'%';
  $('#sPages').textContent=PAGES===1?'1 página':PAGES+' páginas';
  $('#bCap').classList.toggle('on',!!V.autocap);
 }
@@ -1423,25 +1525,26 @@ for(const b of document.querySelectorAll('[data-act]')){b.addEventListener('mous
 function caretRect(){const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();r.collapse(true);
  let rc=r.getClientRects()[0];if(!rc||!rc.height){const n=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;rc=n&&n.getBoundingClientRect()}return rc&&rc.height?rc:null}
 function caretPage(){const rc=caretRect();if(!rc||!S)return null;const G=geo(),zr=zoomer.getBoundingClientRect();
- const p=SIDE?Math.floor((rc.left-zr.left)/((G.PW+GAP)*Z)):Math.floor((rc.top-zr.top)/((G.PH+GAP)*Z));return Math.max(0,Math.min(PAGES-1,p))}
+ return pageAtClient(rc.left+1,rc.top+1)}
 function rulerPage(){if(V.view!=='print')return 0;const cp=caretPage();if(cp==null)return currentPage();
  // si el cursor quedó fuera de la vista, la regla acompaña a la página visible
  const G=geo(),zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();
- if(SIDE){const l=zr.left+cp*(G.PW+GAP)*Z;if(l+G.PW*Z<wr.left||l>wr.right)return currentPage()}
+ if(SIDE){const q=pXY(cp),l=zr.left+q.x*Z,t=zr.top+q.y*Z;if(l+G.PW*Z<wr.left||l>wr.right||t+G.PH*Z<wr.top||t>wr.bottom)return currentPage()}
  else{const t=zr.top+cp*(G.PH+GAP)*Z;if(t+G.PH*Z<wr.top||t>wr.bottom)return currentPage()}
  return cp}
 function placeRuler(){const R=$('#ruler');if($('#rstrip').hidden||!S)return;const G=geo(),p=rulerPage();
  const swap=V.view==='print'&&!SIDE&&S.pg.mirror&&p%2===1;if(swap!==RSWAP){RSWAP=swap;ruler(Z);return}
  const pr=zoomer.getBoundingClientRect(),sr=$('#rstrip').getBoundingClientRect();
- const dx=SIDE?p*(G.PW+GAP)*Z:(swap?Math.max(0,G.ML-G.MR)*Z:0);R.style.left=(pr.left-sr.left+dx)+'px';
+ const dx=SIDE?pXY(p).x*Z:(swap?Math.max(0,G.ML-G.MR)*Z:0);R.style.left=(pr.left-sr.left+dx)+'px';
  const VR=$('#vruler');if(!VR.hidden){VR.style.top=(SIDE?0:p*(G.PH+GAP)*Z)+'px';VR.style.left=`calc(${swap?Math.max(0,G.ML-G.MR)*Z:0}px - 21px * var(--uiz,1))`}}
 ws.addEventListener('scroll',()=>{if(!placeRuler.q){placeRuler.q=1;requestAnimationFrame(()=>{placeRuler.q=0;placeRuler()})}});
 document.addEventListener('selectionchange',()=>{if(!S||!inEd())return;if(!placeRuler.q){placeRuler.q=1;requestAnimationFrame(()=>{placeRuler.q=0;keepCaret();placeRuler()})}});
 /* navegación lado a lado */
 const stepX=()=>(geo().PW+GAP)*Z;
-function leftPage(){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();return Math.max(0,Math.min(PAGES-1,Math.round((wr.left+16-zr.left)/stepX())))}
-function scrollToPage(p,smooth){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();const x=ws.scrollLeft+(zr.left+p*stepX()-wr.left)-16;ws.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}
+function leftPage(){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();if(COLS)return pageAtClient(zr.left+10,Math.max(wr.top+16,zr.top+2));return Math.max(0,Math.min(PAGES-1,Math.round((wr.left+16-zr.left)/stepX())))}
+function scrollToPage(p,smooth){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect(),q=pXY(p);if(COLS){ws.scrollTo({top:Math.max(0,ws.scrollTop+(zr.top+q.y*Z-wr.top)-16),behavior:smooth?'smooth':'auto'});return}const x=ws.scrollLeft+(zr.left+q.x*Z-wr.left)-16;ws.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}
 function keepCaret(){if(!SIDE||V.view!=='print')return;const rc=caretRect();if(!rc)return;const wr=ws.getBoundingClientRect();
+ if(COLS){if(rc.top<wr.top+4)ws.scrollTop-=wr.top+4-rc.top+40;else if(rc.bottom>wr.bottom-4)ws.scrollTop+=rc.bottom-wr.bottom+4+40;return}
  if(rc.left>=wr.left+4&&rc.right<=wr.right-4)return;const p=caretPage();if(p==null)return;
  const vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));scrollToPage(rc.left<wr.left?Math.max(0,p-vis+1):p)}
 function caretAt(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;const r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true);return r}return null}
@@ -1453,22 +1556,22 @@ function arrowAcross(e){
  const rc=caretRect();if(!rc)return;const G=geo();let p=caretPage();if(p==null)return;e.preventDefault();
  const down=e.key==='ArrowDown';const s=getSelection();const cur=s.rangeCount?s.getRangeAt(0):null;
  if(!(GXR&&cur&&GXR.startContainer===cur.startContainer&&GXR.startOffset===cur.startOffset))GX=null;
- const zr=zoomer.getBoundingClientRect();const colL=zr.left+(p*(G.PW+GAP)+G.ML)*Z;if(GX==null)GX=rc.left-colL;
- const tryIn=(pg,from,to,step)=>{const z=zoomer.getBoundingClientRect();const x=z.left+(pg*(G.PW+GAP)+G.ML)*Z+Math.max(1,GX);
+ const zr=zoomer.getBoundingClientRect();const colL=zr.left+(pXY(p).x+G.ML)*Z;if(GX==null)GX=rc.left-colL;
+ const tryIn=(pg,from,to,step)=>{const z=zoomer.getBoundingClientRect();const x=z.left+(pXY(pg).x+G.ML)*Z+Math.max(1,GX);
   for(let y=from(z);step>0?y<=to(z):y>=to(z);y+=step){const r=caretAt(x,y);if(!r||!ed.contains(r.startContainer))continue;const rr=rangeRect(r);if(!rr||!rr.height)continue;
-   const rp=Math.floor((rr.left-z.left)/stepX());if(rp!==pg)continue;
+   const rp=pageAtClient(rr.left+1,rr.top+1);if(rp!==pg)continue;
    if(pg===p&&(down?rr.top<=rc.top+2:rr.top>=rc.top-2))continue;return r}return null};
- const T=z=>z.top+G.MT*Z,B=z=>z.top+(G.MT+G.TH)*Z;
- let r=down?tryIn(p,()=>rc.bottom+2,B,4):tryIn(p,()=>rc.top-2,T,-4);
+ const T=(z,pg)=>z.top+(pXY(pg).y+G.MT)*Z,B=(z,pg)=>z.top+(pXY(pg).y+G.MT+G.TH)*Z;
+ let r=down?tryIn(p,()=>rc.bottom+2,z=>B(z,p),4):tryIn(p,()=>rc.top-2,z=>T(z,p),-4);
  if(!r){const t=p+(down?1:-1);if(t<0||t>=PAGES)return;
-  const wr=ws.getBoundingClientRect(),l=zr.left+t*stepX();if(l<wr.left||l+G.PW*Z>wr.right){const vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));scrollToPage(down?Math.max(0,t-vis+1):t)}
-  r=down?tryIn(t,z=>T(z)+2,B,4):tryIn(t,z=>B(z)-2,T,-4)}
+  const wr=ws.getBoundingClientRect(),q=pXY(t),l=zr.left+q.x*Z,tp=zr.top+q.y*Z;if(l<wr.left||l+G.PW*Z>wr.right||COLS&&(tp<wr.top||tp+G.PH*Z>wr.bottom)){const vis=COLS?1:Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));scrollToPage(down?Math.max(0,t-vis+1):t)}
+  r=down?tryIn(t,z=>T(z,t)+2,z=>B(z,t),4):tryIn(t,z=>B(z,t)-2,z=>T(z,t),-4)}
  if(r&&setCaret(r)){GXR=r.cloneRange();keepCaret();placeRuler()}}
 function pageJump(d){
- const G=geo(),vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));const t=Math.max(0,Math.min(PAGES-1,(d>1||d<-1)?(d>0?PAGES-1:0):leftPage()+d*vis));
+ const G=geo(),vis=COLS?COLS:Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));const t=Math.max(0,Math.min(PAGES-1,(d>1||d<-1)?(d>0?PAGES-1:0):leftPage()+d*vis));
  scrollToPage(t);const z=zoomer.getBoundingClientRect();let r=null;
  // primer lugar con texto de esa página (de arriba hacia abajo)
- for(let y=z.top+(G.MT+2)*Z;y<z.top+(G.MT+G.TH)*Z&&!r;y+=6)for(const dx of [2,G.TW*.3,G.TW*.6]){const c=caretAt(z.left+(t*(G.PW+GAP)+G.ML+dx)*Z,y);if(!c||!ed.contains(c.startContainer))continue;const rr=rangeRect(c);if(rr&&rr.height&&Math.floor((rr.left-z.left)/stepX())===t){r=c;break}}
+ const qt=pXY(t);for(let y=z.top+(qt.y+G.MT+2)*Z;y<z.top+(qt.y+G.MT+G.TH)*Z&&!r;y+=6)for(const dx of [2,G.TW*.3,G.TW*.6]){const c=caretAt(z.left+(qt.x+G.ML+dx)*Z,y);if(!c||!ed.contains(c.startContainer))continue;const rr=rangeRect(c);if(rr&&rr.height&&pageAtClient(rr.left+1,rr.top+1)===t){r=c;break}}
  if(r){setCaret(r);GXR=null}else{const s=getSelection();if(s.rangeCount&&inEd())s.removeAllRanges()}placeRuler()}
 document.addEventListener('keydown',e=>{if(!S||!SIDE||V.view!=='print'||e.altKey)return;
  const a=document.activeElement;if(!(inEd()||a===document.body||a===ed))return;
@@ -1476,7 +1579,7 @@ document.addEventListener('keydown',e=>{if(!S||!SIDE||V.view!=='print'||e.altKey
  else if(inEd()&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowDown'||e.key==='ArrowUp'))arrowAcross(e)
  else if(!inEd()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scrollToPage(Math.max(0,Math.min(PAGES-1,leftPage()+(e.key==='ArrowRight'?1:-1))),true)}
  else if(!inEd()&&(e.key==='Home'||e.key==='End')){e.preventDefault();pageJump(e.key==='End'?2:-2)}});
-ws.addEventListener('wheel',e=>{if(!S||!SIDE||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ws.addEventListener('wheel',e=>{if(!S||!SIDE||COLS||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  // con la rueda se pasa de página hacia los costados (si la hoja entra entera en alto)
  if(ws.scrollHeight>ws.clientHeight+4){const atB=ws.scrollTop+ws.clientHeight>=ws.scrollHeight-2,atT=ws.scrollTop<=1;if(e.deltaY>0&&!atB||e.deltaY<0&&!atT)return}e.preventDefault();ws.scrollLeft+=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?ws.clientWidth:1.6)},{passive:false});
 function vruler(z){
@@ -1497,9 +1600,13 @@ function ruler(z){
 }
 function words(){const t=ed.innerText.trim();{const n=t?t.split(/\s+/).length:0;$('#sWords').textContent=n+(n===1?' palabra':' palabras')}}
 ed.addEventListener('input',()=>{clearTimeout(words.t);words.t=setTimeout(words,300)});
-function aboutDlg(){const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>DocX Lite Fast</h2><p class="hint" style="font-size:13px;line-height:1.5">Editor liviano de .docx. Los párrafos que no tocás se guardan exactamente igual que en el original; los que editás se reescriben conservando sus propiedades. Tablas, imágenes y links se conservan tal cual.</p><div class="act"><button value="ok" class="pri">Cerrar</button></div></form>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
+function aboutDlg(){const d=document.createElement('dialog');const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--acc-t);text-decoration:none">${t}</a>`;
+ d.innerHTML='<form method="dialog"><div style="display:flex;align-items:center;gap:12px"><img src="'+document.querySelector('link[rel=icon]').href+'" width="44" height="44" alt=""><div><h2 style="margin:0">DocX Lite Fast</h2><div class="hint">Versión '+APP_VER+'</div></div></div><p class="hint" style="font-size:13px;line-height:1.5">Editor liviano de .docx. Los párrafos que no tocás se guardan exactamente igual que en el original; los que editás se reescriben conservando sus propiedades. Tablas, imágenes y links se conservan tal cual.</p>'
+ +'<p class="hint" style="font-size:13px;line-height:1.7;margin:0">Creado por <b style="color:var(--ink)">Javi Bravo</b> · VFX Tools<br>'+[L('https://github.com/javibravo-vfx','GitHub'),L('https://ko-fi.com/R6R51FQ52H','Ko-fi'),L('https://javibravovfx.gumroad.com','Gumroad'),L('https://www.imdb.com/name/nm2064880','IMDb')].join(' · ')+'</p><div class="act"><button value="ok" class="pri">Cerrar</button></div></form>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
 
 for(const b of document.querySelectorAll('.zg .vb')){b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{V.pages=b.dataset.vp;if(V.view!=='print')V.view='print';setZoom(b.dataset.vz)}}
+$('#zRange').addEventListener('input',e=>setZoom((+e.target.value/100).toFixed(2)));$('#zMinus2').onclick=()=>$('#zMinus').click();$('#zPlus2').onclick=()=>$('#zPlus').click();
+$('#sVer').textContent='v'+APP_VER;
 $('#zMinus').onclick=()=>setZoom((Math.max(25,Math.round(Z*100/10)*10-10)/100).toFixed(2));
 $('#zPlus').onclick=()=>setZoom((Math.min(400,Math.round(Z*100/10)*10+10)/100).toFixed(2));
 $('#sView').addEventListener('change',e=>setView(e.target.value));
@@ -1578,13 +1685,13 @@ ed.addEventListener('keydown',e=>{
  e.preventDefault();const i=GORDER.indexOf(cur);const nx=GORDER[(i+(e.shiftKey?GORDER.length-1:1)+GORDER.length)%GORDER.length];
  p.dataset.pstyle=nx;applyP(p);dirty();sync()});
 const BUILTIN=[
+ {n:'Nota o carta formal',st:'carta',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:276,after:160,jc:'left',first:0},
+ {n:'Guion de cine (formato estándar)',pg:[12240,15840],m:{t:1440,b:1440,l:2160,r:1440},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
+ {n:'Guion de cine (A4)',pg:[11906,16838],m:{t:1417,b:1417,l:2126,r:1417},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
  {n:'Escrito judicial (CABA / Nación)',st:'judicial',pg:[11906,16838],m:{t:2835,b:1417,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709},
  {n:'Escrito judicial (Pcia. de Buenos Aires)',st:'judicial',pg:[11906,16838],m:{t:2835,b:1134,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709},
  {n:'Tesis / trabajo final (universidad)',st:'tesis',pg:[11906,16838],m:{t:1417,b:1417,l:1701,r:1134},font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709,hf:{h:'',hj:'center',f:'{pág}',fj:'center'}},
  {n:'Monografía / TP (normas APA 7)',st:'apa',pg:[11906,16838],m:1440,font:'Times New Roman',sz:24,line:480,after:0,jc:'left',first:720,hf:{h:'{pág}',hj:'right',f:'',fj:'center'}},
- {n:'Guion de cine (formato estándar)',pg:[12240,15840],m:{t:1440,b:1440,l:2160,r:1440},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
- {n:'Guion de cine (A4)',pg:[11906,16838],m:{t:1417,b:1417,l:2126,r:1417},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
- {n:'Nota o carta formal',st:'carta',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:276,after:160,jc:'left',first:0},
  {n:'Currículum (CV)',st:'cv',pg:[11906,16838],m:1134,font:'Calibri',sz:22,line:240,after:80,jc:'left',first:0},
  {n:'Escrito formal',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:360,after:160},
  {n:'Carta comercial',pg:[12240,15840],m:1440,font:'Times New Roman',sz:24,line:276,after:120},
@@ -1745,11 +1852,11 @@ function examplePristine(){const c=coverEls();const b=blocks().filter(x=>!c.incl
 function bodyEmpty(){return blocks().every(b=>b.tagName==='P'&&!b.classList.contains('lock')&&!ptext(b).trim()&&!b.querySelector('img'))}
 function mkP(st,t){const p=document.createElement('p');if(st)p.dataset.pstyle=st;if(t)p.textContent=t;else p.append(document.createElement('br'));return p}
 const backEls=()=>{const c=coverEls(),b=blocks(),a=[];for(let k=b.length-1;k>=0;k--){const x=b[k];if(c.includes(x))break;if(x.tagName==='P'&&(x.dataset.pstyle||'').startsWith('DlfCov'))a.unshift(x);else break}return a};
-const backPages=()=>{const c=backEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
+const backPages=()=>{const c=backEls();return c.length?Math.min(2,Math.max(1+c.filter(b=>b.querySelector('.pgbr')).length,S.bkWant||1)):0};
 const zoneOf=b=>coverEls().includes(b)?'f':backEls().includes(b)?'b':'d';
 function backPristine(){const c=backEls();const t=S.bkT;return !!t&&c.length===t.length&&c.every((b,i)=>ptext(b)===t[i])}
 function setBack(on,pages=1){
- if(!S)return;clearFloats();for(const b of backEls())b.remove();S.bkT=null;
+ if(!S)return;clearFloats();for(const b of backEls())b.remove();S.bkT=null;S.bkWant=on?pages:null;
  if(on){for(const d of COVSTY)addStyle(d[0],d[1],d[0],d[2],d[3]);
   if(!blocks().some(b=>!coverEls().includes(b))){const q=mkP('','');ed.append(q);applyP(q)}
   const k=BACKS[S.pkind||'']?S.pkind||'':'';const list=[...BACKS[k]];const ps=list.map(([st,t])=>mkP(st,t));
@@ -1757,13 +1864,14 @@ function setBack(on,pages=1){
   for(const p of ps){ed.append(p);applyP(p)}S.bkT=list.map(x=>x[1]);fillSelects()}
  dirty();layout();sync();words()}
 function setBackPages(n){if(!backEls().length||n===backPages())return;if(backPristine()){setBack(true,n);return}
+ if(!backEls().some(b=>b.querySelector('.pgbr'))){if(n===1&&BACKN>1){msg('La contratapa ocupa 2 páginas: borrá texto para dejarla en 1','err');return}if(n===1||BACKN>1){S.bkWant=n;dirty();layout();return}}
  clearFloats();const c=backEls();
  if(n===2){const end=c[c.length-1];end.append(pgbr());for(const [st,t] of BACKS2){const q=mkP(st,t);ed.append(q);applyP(q)}}
  else{const bi=c.findIndex(b=>b.querySelector('.pgbr'));for(const b of c.slice(bi+1))b.remove();for(const x of c[bi].querySelectorAll('.pgbr'))x.remove()}
- S.bkT=null;dirty();layout();sync();words()}
-const coverPages=()=>{const c=coverEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
+ S.bkWant=n;S.bkT=null;dirty();layout();sync();words()}
+const coverPages=()=>{const c=coverEls();return c.length?Math.min(2,Math.max(1+c.filter(b=>b.querySelector('.pgbr')).length,S.covWant||1)):0};
 function setCover(on,pages=1){
- if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;
+ if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;S.covWant=on?pages:null;
  if(on){for(const d of COVSTY)addStyle(d[0],d[1],d[0],d[2],d[3]);
   const k=COVERS[S.pkind||'']?S.pkind||'':'';const list=[...COVERS[k]];const ps=list.map(([st,t])=>mkP(st,t));
   if(pages>1){const l2=COVERS2[k]||COVERS2[''];ps[ps.length-1].append(pgbr());for(const [st,t] of l2){ps.push(mkP(st,t));list.push([st,t])}}
@@ -1789,15 +1897,16 @@ ed.addEventListener('keydown',e=>{if(!S||(e.key!=='Backspace'&&e.key!=='Delete')
  if(bk.length){const t2=document.createRange();t2.selectNodeContents(blk);
   if(e.key==='Backspace'&&blk===bk[0]){t2.setEnd(r.startContainer,r.startOffset);if(!t2.toString().replace(/\u200b/g,''))e.preventDefault()}
   const lastBody=blocks()[blocks().indexOf(bk[0])-1];if(e.key==='Delete'&&blk===lastBody){t2.setStart(r.startContainer,r.startOffset);if(!t2.toString().replace(/\u200b/g,''))e.preventDefault()}}},true);
-ed.addEventListener('input',()=>{if(!S)return;const bk0=backEls();{const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);if(blk&&bk0.includes(blk)){clearTimeout(pgT);zoom();if(BACKN>backPages()){document.execCommand('undo');zoom();msg(backPages()<2?'La contratapa está llena. Si necesitás más lugar, elegí 2 páginas.':'La contratapa está llena (2 páginas).','err')}return}}
+ed.addEventListener('input',()=>{if(!S)return;const bk0=backEls();{const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);if(blk&&bk0.includes(blk)){clearTimeout(pgT);zoom();if(BACKN>backPages()){if(backPages()<2&&BACKN<=2){S.bkWant=2;renderSide();msg('Se activó la página 2 de la contratapa','ok')}else{document.execCommand('undo');zoom();msg('La contratapa está llena (2 páginas).','err')}}return}}
  const c0=coverEls();if(!c0.length)return;const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);
  if(!blk||!c0.includes(blk)&&!(blk.dataset.pstyle||'').startsWith('DlfCov'))return;
  normCover();clearTimeout(pgT);zoom();
- if(COVN>coverPages()){document.execCommand('undo');normCover();zoom();msg(coverPages()<2?'La carátula está llena. Si necesitás más lugar, elegí 2 páginas en Carátula.':'La carátula está llena (2 páginas).','err')}});
+ if(COVN>coverPages()){if(coverPages()<2&&COVN<=2){S.covWant=2;renderSide();msg('Se activó la página 2 de la carátula: el documento empieza en la siguiente','ok')}else{document.execCommand('undo');normCover();zoom();msg('La carátula está llena (2 páginas).','err')}}});
 function setCoverPages(n){const c=coverEls();if(!c.length||n===coverPages())return;clearFloats();
  if(coverPristine()){setCover(true,n);return}
+ if(!c.some(b=>b.querySelector('.pgbr'))){if(n===1&&COVN>1){msg('La carátula ocupa 2 páginas: borrá texto para dejarla en 1','err');return}if(n===1||COVN>1){S.covWant=n;dirty();layout();return}}
  const end=c[c.length-1];
- if(n===2){delete end.dataset.sect;end.append(pgbr());const k=COVERS2[S.pkind||'']?S.pkind||'':'';let ref=end.nextSibling;let last=null;
+ S.covWant=n;if(n===2){delete end.dataset.sect;end.append(pgbr());const k=COVERS2[S.pkind||'']?S.pkind||'':'';let ref=end.nextSibling;let last=null;
   for(const [st,t] of COVERS2[k]){last=mkP(st,t);ed.insertBefore(last,ref);applyP(last)}last.dataset.sect='1'}
  else{const bi=c.findIndex(b=>b.querySelector('.pgbr'));for(const b of c.slice(bi+1))b.remove();const b0=c[bi];for(const x of b0.querySelectorAll('.pgbr'))x.remove();b0.dataset.sect='1'}
  S.covT=null;dirty();layout();sync();words()}
@@ -1832,10 +1941,10 @@ function renderSide(){
  $('#stPreset').textContent=S.preset||'—';
  {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);
   const k=S.pkind||'';const nm={judicial:'escrito judicial',tesis:'tesis',apa:'APA',guion:'guion de cine',carta:'nota',cv:'CV'}[k];
-  {const bo=backEls().length>0,bp=backPages();for(const b of $('#bkSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===bo);$('#bkPgRow').hidden=!bo;for(const b of $('#bkPg').children)b.classList.toggle('on',+b.dataset.v===bp);
+  {const bo=backEls().length>0,bp=backPages();for(const b of $('#bkSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===bo);$('#bkPgRow').style.display=bo?'':'none';for(const b of $('#bkPg').children)b.classList.toggle('on',+b.dataset.v===bp);
    $('#bkNote').textContent=(bo&&BACKN>bp?`Ojo: la contratapa ocupa ${BACKN} páginas. `:'')+'Cierre del libro o trabajo, en una sección aparte al final: sin encabezado ni pie y sin contar en la numeración.';
    $('#stCov').textContent=[on?'Carátula':'',bo?'Contratapa':''].filter(Boolean).join(' + ')||'—'}
-  const np=coverPages();$('#cvPgRow').hidden=!on;for(const b of $('#cvPg').children)b.classList.toggle('on',+b.dataset.v===np);
+  const np=coverPages();$('#cvPgRow').style.display=on?'':'none';for(const b of $('#cvPg').children)b.classList.toggle('on',+b.dataset.v===np);
   $('#cvNote').textContent=(on&&COVN>np?`Ojo: la carátula ocupa ${COVN} páginas, se pasó de largo. `:'')+(on?'Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula':'Portada editable en una sección aparte')+(nm?` · ejemplo de ${nm}.`:'.');
   $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm+' ahora'}
  const c=curP();const e=p?eff(p.dataset.pstyle):eff();const af=p?+(p.dataset.after??(S.dir[p.dataset.i]||{}).after??e.p.after??0):+(e.p.after??0);
@@ -1925,7 +2034,7 @@ const _rs=renderSide;renderSide=function(){_rs();if(!S||!V.panel||!S.hf)return;
 function openDD(btn,html){if(!S)return;closeCm();for(const b of document.querySelectorAll('#mb>button'))b.classList.remove('open');openM='x';dd.innerHTML=html;dd.classList.add('open');
  const top=$('#top').getBoundingClientRect(),r=btn.getBoundingClientRect();const w=dd.offsetWidth*UIZ;dd.style.left=Math.max(0,Math.min(r.left-top.left,(top.width-w)))/UIZ+'px';dd.style.top=(r.bottom-top.top+2)/UIZ+'px'}
 function currentPage(){if(!S)return 0;const G=geo(),zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();
- if(SIDE){const x=wr.left+wr.width/2-zr.left;return Math.max(0,Math.min(PAGES-1,Math.floor(x/((G.PW+GAP)*Z))))}
+ if(SIDE)return pageAtClient(wr.left+wr.width/2,COLS?wr.top+wr.height/3:zr.top+10);
  const y=wr.top+wr.height/2-zr.top;return Math.max(0,Math.min(PAGES-1,Math.floor(y/((G.PH+GAP)*Z))))}
 $('#bPdf').addEventListener('mousedown',e=>e.preventDefault());$('#bJpg').addEventListener('mousedown',e=>e.preventDefault());
 $('#bPdf').onclick=e=>{if(openM==='x'){closeMenu();return}const c=currentPage()+1;openDD(e.currentTarget,`<button class="it" data-a="xpdf" data-v="all">PDF · todas las páginas<kbd>${PAGES}</kbd></button><button class="it" data-a="xpdf" data-v="${c}">PDF · página actual<kbd>${c}</kbd></button><hr><div class="row">Solo la página <input type="number" min="1" max="${PAGES}" value="${c}"> <button data-a="xpdf" data-v="n">PDF</button></div><hr><button class="it chk${V.pdfText!==false?' on':''}" data-a="pdftext" data-v="1" title="Como el PDF de Word: el texto se puede seleccionar, copiar y buscar">Texto seleccionable</button><button class="it chk${V.pdfText===false?' on':''}" data-a="pdftext" data-v="0" title="Cada página es solo una imagen: no se puede copiar el texto">Solo imagen (no seleccionable)</button>`)};
