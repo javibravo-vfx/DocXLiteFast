@@ -255,6 +255,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 #side .kv dd{margin:0;color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #side .inp{height:26px;width:100%;min-width:0;font:400 12.5px Inter,"Segoe UI",sans-serif;color:var(--txt);background:#181818;border:1px solid #2f2f2f;border-radius:3px;padding:0 8px}
 #side .inp:hover{border-color:#4b4b4b}#side .inp:focus{outline:none;border-color:#6b5a26;box-shadow:0 0 5px #6b5a26}
+#side .inl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt);white-space:nowrap}#side .inp.num{width:52px;flex:none;text-align:center}
 #side .chkrow{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt);cursor:pointer;user-select:none}#side .chkrow input{accent-color:var(--acc);margin:0}
 #side .note{margin:0;color:var(--mut);font-size:11px;line-height:1.4}
 </style>
@@ -266,7 +267,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 </div>
 <div id="split" title="Arrastrá para cambiar el ancho del panel"></div>
 <aside id="side" aria-label="Panel">
-  <section class="step" data-k="estilos"><h2 tabindex="0">Estilos<span class="st" id="stStyle">Normal</span></h2><div class="body"><div class="list" id="sStyles"></div></div></section>
+  <section class="step" data-k="estilos"><h2 tabindex="0">Estilos<span class="st" id="stStyle">Normal</span></h2><div class="body"><div class="list" id="sStyles"></div><button class="ghostbtn" id="stSave" title="Guarda el formato del párrafo actual como un estilo nuevo (queda para este preset)">+ Guardar formato actual como estilo</button></div></section>
   <section class="step" data-k="presets"><h2 tabindex="0">Presets<span class="st" id="stPreset">—</span></h2><div class="body"><div class="list" id="sPresets"></div>
     <label class="chkrow"><input type="checkbox" id="pExChk"> Cargar texto de ejemplo al aplicar un preset</label>
     <button class="ghostbtn" id="cvEx" title="Reemplaza el contenido por un ejemplo del preset para modificar">Cargar ejemplo del preset</button>
@@ -292,7 +293,10 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <div class="knobrow"><span></span><div class="seg" id="hJ"><button data-v="left">Izq.</button><button data-v="center">Centro</button><button data-v="right">Der.</button></div></div>
     <div class="knobrow"><span>Pie</span><input class="inp" id="fT" placeholder="Sin pie de página" spellcheck="false"></div>
     <div class="knobrow"><span></span><div class="seg" id="fJ"><button data-v="left">Izq.</button><button data-v="center">Centro</button><button data-v="right">Der.</button></div></div>
-    <p class="note">Escribí {pág} y {total} para los números de página.</p>
+    <div class="knobrow"><span>Numeración</span><span class="inl">la página <input class="inp num" id="hfCount" type="number" min="1" step="1"> es la 1</span></div>
+    <div class="knobrow"><span>Visible</span><span class="inl">desde la página <input class="inp num" id="hfShow" type="number" min="1" step="1"></span></div>
+    <label class="chkrow"><input type="checkbox" id="hfAlt"> Doble faz: en las páginas pares invertir izquierda y derecha (como libros y revistas)</label>
+    <p class="note">Escribí {pág} y {total} para los números de página. Las páginas se cuentan después de la carátula.</p>
   </div></section>
   <section class="step" data-k="compat"><h2 tabindex="0">Compatibilidad<span class="st ok" id="stComp">✓ Word</span></h2><div class="body"><dl class="kv"><dt>Intactos</dt><dd id="cOk">0</dd><dt>Editados</dt><dd id="cEd">0</dd><dt>Protegidos</dt><dd id="cLk">0</dd></dl><p class="note">Los párrafos intactos se guardan byte por byte como en el original.</p></div></section>
 </aside>
@@ -460,10 +464,20 @@ function loadStyles(doc){
  for(const s of kids(root,'style')){const id=wa(s,'styleId');m.byId[id]=s;const d=wa(s,'default');if(wa(s,'type')==='paragraph'&&(d==='1'||d==='true'))m.defP=id}
  return m}
 const ES={'normal':'Normal','heading 1':'Título 1','heading 2':'Título 2','heading 3':'Título 3','heading 4':'Título 4','title':'Título','subtitle':'Subtítulo','quote':'Cita','intense quote':'Cita destacada','list paragraph':'Párrafo de lista','no spacing':'Sin espaciado'};
+let USTY=[];try{USTY=JSON.parse(localStorage.getItem('dlf-styles')||'[]')}catch(e){}
+const saveUS=()=>{try{localStorage.setItem('dlf-styles',JSON.stringify(USTY))}catch(e){}};
+const usKind=()=>S&&S.pkind||'';
+function ensureStyle(id){if(!S||S.st.byId[id])return;const u=USTY.find(x=>x.id===id);if(u){addStyle(u.id,u.name,'',u.ppr,u.rpr);fillSelects()}}
 function styleList(){
+ // con un preset activo se muestran solo sus estilos, los que se usan en el documento y los guardados por vos
+ const used=new Set(S.usedSt||[]);for(const p of ed.querySelectorAll('p[data-pstyle]'))used.add(p.dataset.pstyle);
+ const cov=typeof coverEls==='function'&&coverEls().length>0;const kind=usKind();
  const out=[];for(const [id,s] of Object.entries(S.st.byId)){if(wa(s,'type')!=='paragraph')continue;
   const name=wa(kid(s,'name'),'val')||id;const q=kid(s,'qFormat')||id===S.st.defP;if(!q)continue;
-  out.push({id,label:ES[name.toLowerCase()]||name})}
+  if(id.startsWith('DlfCov'))continue; // los de la carátula se aplican solos
+  if(kind&&id!==S.st.defP&&!used.has(id)&&!id.startsWith('Dlf')&&!id.startsWith('Usr'))continue;
+  out.push({id,label:ES[name.toLowerCase()]||name,user:id.startsWith('Usr')})}
+ for(const u of USTY)if((u.kind||'')===kind&&!out.some(o=>o.id===u.id))out.push({id:u.id,label:u.name,user:true});
  return out}
 
 /* ---------- abrir ---------- */
@@ -490,7 +504,7 @@ async function load(zip,name){
  const theme={minor:'Calibri',major:'Calibri Light'};
  if(themePath&&zip.file(themePath)){const t=parse(await zip.file(themePath).async('string'));
   for(const k of ['minor','major']){const f=t.getElementsByTagNameNS(A,k+'Font')[0];const l=f&&[...f.children].find(c=>c.localName==='latin');if(l&&l.getAttribute('typeface'))theme[k]=l.getAttribute('typeface')}}
- S={zip,name,docPath,docXml,src,stylesPath,theme,st:null,rpr:[],sig:[],dirty:false};
+ S={zip,name,docPath,docXml,src,stylesPath,theme,st:null,rpr:[],sig:[],dirty:false,usedSt:[...new Set([...docXml.matchAll(/<w:pStyle w:val="([^"]+)"/g)].map(m=>m[1]))]};
  S.st=loadStyles(stDoc);
  S.covAtLoad=false;S.pkind=(Object.entries(PSTYLES).find(([k,v])=>S.st.byId[v.defs[0][0]])||[''])[0];
  const body=kid(src.documentElement,'body');
@@ -500,7 +514,9 @@ async function load(zip,name){
  S.settingsPath=settingsPath;S.setDoc=setDoc;S.mirror0=S.pg.mirror;
  S.pg0=JSON.stringify(S.pg);
  S.relPath=relPath;S.rels=dr;S.pdir=dir;
- S.hf={h:{text:'',jc:'center'},f:{text:'',jc:'center'},parts:{},dirty:false};
+ S.hf={h:{text:'',jc:'center'},f:{text:'',jc:'center'},parts:{},dirty:false,count:1,show:1,alt:false};
+ {const dv=setDoc&&[...setDoc.getElementsByTagNameNS(W,'docVar')].find(x=>wa(x,'name')==='DlfHF');if(dv)try{const o=JSON.parse(wa(dv,'val'));S.hfVar=o}catch(e){}
+  const eo=setDoc&&kid(setDoc.documentElement,'evenAndOddHeaders');if(eo&&onv(eo))S.hf.alt=true;if(kid(sp,'titlePg')&&onv(kid(sp,'titlePg')))S.hf.show=2}
  for(const [k,tag] of [['h','header'],['f','footer']]){
   const ref=kids(sp,tag+'Reference').find(r=>(wa(r,'type')||'default')==='default');if(!ref||!dr)continue;
   const rid=ref.getAttributeNS(RNS,'id');const rel=[...dr.getElementsByTagNameNS(PR,'Relationship')].find(x=>x.getAttribute('Id')===rid);if(!rel)continue;
@@ -508,6 +524,7 @@ async function load(zip,name){
   const x=parse(await zip.file(path).async('string'));S.hf.parts[k]={path,rid};
   const ps=x.getElementsByTagNameNS(W,'p');S.hf[k]={text:[...ps].map(hfRead).filter(Boolean).join('  '),jc:wa(kid(kid(ps[0],'pPr'),'jc'),'val')||'left'};
  }
+ if(S.hfVar){const o=S.hfVar;for(const k of ['h','f'])if(o[k])S.hf[k]=o[k];S.hf.count=o.count||1;S.hf.show=o.show||1;S.hf.alt=!!o.alt}
  {const np=tgt('/numbering');S.num=np&&zip.file(np)?loadNumbering(parse(await zip.file(np).async('string'))):null}
  S.media={};if(dr)for(const r of dr.getElementsByTagNameNS(PR,'Relationship')){if(!/\/image$/.test(r.getAttribute('Type'))||r.getAttribute('TargetMode')==='External')continue;
   const path=(dir+r.getAttribute('Target')).replace(/[^/]+\/\.\.\//g,'');const f=zip.file(path);if(!f)continue;const ext=path.split('.').pop().toLowerCase();
@@ -532,35 +549,54 @@ function hfRead(p){let out='',state=0,instr='';
   else if(l!=='del'&&l!=='rPr'&&l!=='pPr')walk(c)}};
  walk(p);return out}
 const xesc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function hfXml(k,o){
- const tag=k==='h'?'hdr':'ftr',rp='<w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>';
- const runs=String(o.text).split(/(\{p[aá]g\}|\{total\})/i).filter(x=>x!=='').map(x=>{
-  if(/^\{p[aá]g\}$/i.test(x)||/^\{total\}$/i.test(x)){const ins=/total/i.test(x)?'NUMPAGES':'PAGE';
-   return `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${ins} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t>1</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`}
-  return `<w:r>${rp}<w:t xml:space="preserve">${xesc(x)}</w:t></w:r>`}).join('');
- return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+`<w:${tag} xmlns:w="${W}" xmlns:r="${RNS}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${o.jc}"/></w:pPr>${runs}</w:p></w:${tag}>`}
+function hfXml(k,o,jc){
+ const tag=k==='h'?'hdr':'ftr',rp='<w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>',R=x=>`<w:r>${rp}${x}</w:r>`;
+ const fc=t=>R(`<w:fldChar w:fldCharType="${t}"/>`),ins=t=>R(`<w:instrText xml:space="preserve">${xesc(t)}</w:instrText>`);
+ const fld=(code,res)=>fc('begin')+ins(` ${code} `)+fc('separate')+R(`<w:t>${res}</w:t>`)+fc('end');
+ const off=(S.hf.count||1)-1,cov=coverEls().length>0;
+ const num=(base,res)=>off>0?fc('begin')+ins(' = ')+fld(base,res)+ins(` - ${off} `)+fc('separate')+R(`<w:t>${res}</w:t>`)+fc('end'):fld(base,res);
+ const parts=String(o.text).split(/(\{p[aá]g\}|\{total\})/i).filter(x=>x!=='');
+ const body=(lit)=>parts.map(x=>/^\{p[aá]g\}$/i.test(x)?num('PAGE','1'):/^\{total\}$/i.test(x)?num(cov?'SECTIONPAGES':'NUMPAGES','1'):lit?ins(x):R(`<w:t xml:space="preserve">${xesc(x)}</w:t>`)).join('');
+ const show=hfShowEff();
+ // visible desde la página N (N>2): campo IF { PAGE } >= N "contenido" ""  (con N=2 se usa "primera página diferente")
+ const runs=show>2?fc('begin')+ins(' IF ')+fld('PAGE','1')+ins(` >= ${show} "`)+body(true)+ins('" "" ')+fc('separate')+fc('end'):body(false);
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+`<w:${tag} xmlns:w="${W}" xmlns:r="${RNS}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${jc||o.jc}"/></w:pPr>${runs}</w:p></w:${tag}>`}
+const hfShowEff=()=>Math.max(S.hf.show||1,S.hf.count||1);
+async function hfPart(key,tag,ct){
+ let part=S.hf.parts[key];if(part)return part;
+ if(!S.rels){S.rels=parse('<Relationships xmlns="'+PR+'"/>');}
+ let n=1;while(S.zip.file(S.pdir+tag+n+'.xml'))n++;const path=S.pdir+tag+n+'.xml';
+ let id=1;const ids=new Set([...S.rels.getElementsByTagNameNS(PR,'Relationship')].map(r=>r.getAttribute('Id')));while(ids.has('rIdDlf'+id))id++;const rid='rIdDlf'+id;
+ const rel=S.rels.createElementNS(PR,'Relationship');rel.setAttribute('Id',rid);rel.setAttribute('Type','http://schemas.openxmlformats.org/officeDocument/2006/relationships/'+tag);rel.setAttribute('Target',path.slice(S.pdir.length));S.rels.documentElement.appendChild(rel);
+ S.zip.file(S.relPath,ser(S.rels),{createFolders:false});
+ const CT='http://schemas.openxmlformats.org/package/2006/content-types';const ctd=parse(await S.zip.file('[Content_Types].xml').async('string'));
+ const ov=ctd.createElementNS(CT,'Override');ov.setAttribute('PartName','/'+path);ov.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.wordprocessingml.'+ct+'+xml');ctd.documentElement.appendChild(ov);
+ S.zip.file('[Content_Types].xml',ser(ctd),{createFolders:false});
+ S.zip.file(path,'',{createFolders:false});
+ return S.hf.parts[key]={path,rid}}
 async function applyHF(out,sect){
  if(!S.hf||!S.hf.dirty)return;
- for(const [k,tag,ct] of [['h','header','header'],['f','footer','footer']]){
-  const o=S.hf[k];const refs=kids(sect,tag+'Reference').filter(r=>(wa(r,'type')||'default')==='default');
-  if(!o.text.trim()){refs.forEach(r=>r.remove());continue}
-  let part=S.hf.parts[k];
-  if(!part){
-   if(!S.rels){S.rels=parse('<Relationships xmlns="'+PR+'"/>');}
-   let n=1;while(S.zip.file(S.pdir+tag+n+'.xml'))n++;const path=S.pdir+tag+n+'.xml';
-   let id=1;const ids=new Set([...S.rels.getElementsByTagNameNS(PR,'Relationship')].map(r=>r.getAttribute('Id')));while(ids.has('rIdDlf'+id))id++;const rid='rIdDlf'+id;
-   const rel=S.rels.createElementNS(PR,'Relationship');rel.setAttribute('Id',rid);rel.setAttribute('Type','http://schemas.openxmlformats.org/officeDocument/2006/relationships/'+tag);rel.setAttribute('Target',path.slice(S.pdir.length));S.rels.documentElement.appendChild(rel);
-   S.zip.file(S.relPath,ser(S.rels),{createFolders:false});
-   const CT='http://schemas.openxmlformats.org/package/2006/content-types';const ctd=parse(await S.zip.file('[Content_Types].xml').async('string'));
-   const ov=ctd.createElementNS(CT,'Override');ov.setAttribute('PartName','/'+path);ov.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.wordprocessingml.'+ct+'+xml');ctd.documentElement.appendChild(ov);
-   S.zip.file('[Content_Types].xml',ser(ctd),{createFolders:false});
-   part=S.hf.parts[k]={path,rid};
-  }
-  S.zip.file(part.path,hfXml(k,o),{createFolders:false});
-  let ref=refs[0];
-  if(!ref){ref=out.createElementNS(W,'w:'+tag+'Reference');setW(ref,'type','default');sect.insertBefore(ref,sect.firstChild)}
-  ref.setAttributeNS(RNS,'r:id',part.rid);
+ const swap=j=>j==='left'?'right':j==='right'?'left':j;
+ for(const [k,tag] of [['h','header'],['f','footer']]){
+  const o=S.hf[k];
+  for(const [type,key,jc] of [['default',k,o.jc],['even',k+'e',swap(o.jc)]]){
+   const refs=kids(sect,tag+'Reference').filter(r=>(wa(r,'type')||'default')===type);
+   if(!o.text.trim()||type==='even'&&!S.hf.alt){refs.forEach(r=>r.remove());continue}
+   const part=await hfPart(key,tag,tag);S.zip.file(part.path,hfXml(k,o,jc),{createFolders:false});
+   let ref=refs[0];if(!ref){ref=out.createElementNS(W,'w:'+tag+'Reference');setW(ref,'type',type);sect.insertBefore(ref,sect.firstChild)}
+   ref.setAttributeNS(RNS,'r:id',part.rid)}
+  // "visible desde la página 2": primera página diferente y sin contenido
+  if(hfShowEff()===2)for(const r of kids(sect,tag+'Reference').filter(r=>wa(r,'type')==='first'))r.remove();
  }
+ {const tp=kid(sect,'titlePg');if(hfShowEff()===2){if(!tp)child(sect,'titlePg',ORD.sectPr)}else if(tp)tp.remove()}
+ if(S.setDoc){const root=S.setDoc.documentElement;drop(root,'evenAndOddHeaders');
+  if(S.hf.alt){const B=new Set(['writeProtection','view','zoom','removePersonalInformation','removeDateAndTime','doNotDisplayPageBoundaries','displayBackgroundShape','printPostScriptOverText','printFractionalCharacterWidth','printFormsData','embedTrueTypeFonts','embedSystemFonts','saveSubsetFonts','saveFormsData','mirrorMargins','alignBordersAndEdges','bordersDoNotSurroundHeader','bordersDoNotSurroundFooter','gutterAtTop','hideSpellingErrors','hideGrammaticalErrors','activeWritingStyle','proofState','formsDesign','attachedTemplate','linkStyles','stylePaneFormatFilter','stylePaneSortMethod','documentType','mailMerge','revisionView','trackRevisions','doNotTrackMoves','doNotTrackFormatting','documentProtection','autoFormatOverride','styleLockTheme','styleLockQFSet','defaultTabStop','autoHyphenation','consecutiveHyphenLimit','hyphenationZone','doNotHyphenateCaps','showEnvelope','summaryLength','clickAndTypeStyle','defaultTableStyle']);
+   const x=S.setDoc.createElementNS(W,'w:evenAndOddHeaders');root.insertBefore(x,[...root.children].find(c=>!(c.namespaceURI===W&&B.has(c.localName)))||null)}
+  // guardamos las opciones para volver a abrirlas igual
+  let dvs=kid(root,'docVars');const old=dvs&&[...kids(dvs,'docVar')].find(x=>wa(x,'name')==='DlfHF');if(old)old.remove();if(dvs&&!dvs.children.length){dvs.remove();dvs=null}
+  if((S.hf.count||1)>1||(S.hf.show||1)>1||S.hf.alt){if(!dvs){dvs=S.setDoc.createElementNS(W,'w:docVars');const AFTER=new Set(['rsids','mathPr','attachedSchema','themeFontLang','clrSchemeMapping','doNotIncludeSubdocsInStats','doNotAutoCompressPictures','forceUpgrade','captions','readModeInkLockDown','smartTagType','schemaLibrary','shapeDefaults','doNotEmbedSmartTags','decimalSymbol','listSeparator']);root.insertBefore(dvs,[...root.children].find(c=>c.namespaceURI===W&&AFTER.has(c.localName))||null)}
+   const v=S.setDoc.createElementNS(W,'w:docVar');setW(v,'name','DlfHF');setW(v,'val',JSON.stringify({h:S.hf.h,f:S.hf.f,count:S.hf.count||1,show:S.hf.show||1,alt:!!S.hf.alt}));dvs.appendChild(v)}
+  S.zip.file(S.settingsPath,ser(S.setDoc),{createFolders:false})}
 }
 
 /* ---------- fuentes incrustadas (.odttf) ---------- */
@@ -856,13 +892,15 @@ function paginate(G){
  ed.style.minHeight=(PAGES*per-GAP)+'px';
 }
 let COVN=0;
-function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,i+1-COVN).replace(/\{total\}/gi,PAGES-COVN)}
+const hfNum=i=>i+1-COVN-((S.hf&&S.hf.count||1)-1);
+function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,hfNum(i)).replace(/\{total\}/gi,PAGES-COVN-((S.hf&&S.hf.count||1)-1))}
+const hfJc=(jc,i)=>{const ev=S.hf.alt&&(i-COVN)%2===1;return ev&&jc==='left'?'right':ev&&jc==='right'?'left':jc};
 function calcCovN(G){COVN=0;const c=coverEls();if(!c.length)return;const nb=blocks().find(b=>!c.includes(b));if(!nb)return;const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=nb.getBoundingClientRect();
  COVN=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));COVN=Math.max(0,Math.min(PAGES-1,COVN))}
 function hfHtml(G,i,ml,mr){
- if(!S.hf||i<COVN)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
- if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':S.hf.h.jc}">${esc(hfText(S.hf.h.text,i))}</div>`;
- if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':S.hf.f.jc}">${esc(hfText(S.hf.f.text,i))}</div>`;
+ if(!S.hf||i<COVN||i-COVN+1<(S.hf.show||1)||hfNum(i)<1)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
+ if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':hfJc(S.hf.h.jc,i)}">${esc(hfText(S.hf.h.text,i))}</div>`;
+ if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':hfJc(S.hf.f.jc,i)}">${esc(hfText(S.hf.f.text,i))}</div>`;
  return h}
 function drawSheets(G){
  calcCovN(G);
@@ -1111,7 +1149,7 @@ function sync(){
  const sz=$('#fSize');if(![...sz.options].some(o=>+o.value===pt))sz.add(new Option(String(pt).replace('.',','),pt));sz.value=pt;
  const f=firstFam(cs.fontFamily),ff=$('#fFont');if(![...ff.options].some(o=>o.value===f))ff.add(new Option(f,f));ff.value=f;
  const p=selParas()[0];if(!p)return;
- $('#fStyle').value=p.dataset.pstyle||S.st.defP||'';
+ {const fs=$('#fStyle'),v=p.dataset.pstyle||S.st.defP||'';if(v&&![...fs.options].some(o=>o.value===v)){const st=S.st.byId[v];fs.add(new Option(st?(wa(kid(st,'name'),'val')||v):v,v))}fs.value=v}
  const e=eff(p.dataset.pstyle),base=S.dir[p.dataset.i]||{};
  const jc=p.dataset.jc??base.jc??e.p.jc??'left';
  for(const b of document.querySelectorAll('[data-jc]'))b.classList.toggle('on',b.dataset.jc===({start:'left',end:'right',distribute:'both'}[jc]||jc));
@@ -1139,7 +1177,7 @@ for(const b of document.querySelectorAll('[data-jc]')){b.addEventListener('mouse
  for(const p of selParas()){const e=eff(p.dataset.pstyle);const def=e.p.jc||'left';if(b.dataset.jc===def&&(S.dir[p.dataset.i]||{}).jc===undefined)delete p.dataset.jc;else p.dataset.jc=b.dataset.jc;applyP(p)}dirty();sync()})}
 $('#fLine').addEventListener('change',e=>{restore();for(const p of selParas()){p.dataset.line=e.target.value;p.dataset.rule='auto';applyP(p)}dirty();sync()});
 $('#fAfter').addEventListener('change',e=>{restore();for(const p of selParas()){p.dataset.after=e.target.value;applyP(p)}dirty();sync()});
-$('#fStyle').addEventListener('change',e=>{restore();for(const p of selParas()){if(e.target.value===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=e.target.value;applyP(p)}dirty();sync()});
+$('#fStyle').addEventListener('change',e=>{restore();ensureStyle(e.target.value);for(const p of selParas()){if(e.target.value===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=e.target.value;applyP(p)}dirty();sync()});
 $('#fFont').addEventListener('change',e=>{restore();setFont(e.target.value)});
 $('#fSize').addEventListener('change',e=>{restore();setSize(e.target.value)});
 for(const [id,d] of [['#fGrow',1],['#fShrink',-1]]){const b=$(id);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{restore();stepSize(d)})}
@@ -1244,7 +1282,7 @@ async function act(a,v){
   case 'cut':case 'copy':document.execCommand(a);if(a==='copy')return;break;
   case 'paste':try{const t=await navigator.clipboard.readText();restore();t.replace(/\r/g,'').split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)})}catch(err){msg('El navegador no deja pegar desde el menú: usá Ctrl+V','err');return}break;
   case 'font':setFont(v);break;
-  case 'style':paras(p=>{if(v===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=v});break;
+  case 'style':ensureStyle(v);paras(p=>{if(v===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=v});break;
   case 'line':paras(p=>{p.dataset.line=v;p.dataset.rule='auto'});break;
   case 'after':paras(p=>{p.dataset.after=v});break;
   case 'clear':document.execCommand('removeFormat');for(const sp of [...ed.querySelectorAll('font')])if(getSelection().containsNode(sp,true))sp.replaceWith(...sp.childNodes);break;
@@ -1468,6 +1506,7 @@ const BUILTIN=[
  {n:'Tesis / trabajo final (universidad)',st:'tesis',pg:[11906,16838],m:{t:1417,b:1417,l:1701,r:1134},font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709,hf:{h:'',hj:'center',f:'{pág}',fj:'center'}},
  {n:'Monografía / TP (normas APA 7)',st:'apa',pg:[11906,16838],m:1440,font:'Times New Roman',sz:24,line:480,after:0,jc:'left',first:720,hf:{h:'{pág}',hj:'right',f:'',fj:'center'}},
  {n:'Guion de cine (formato estándar)',pg:[12240,15840],m:{t:1440,b:1440,l:2160,r:1440},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
+ {n:'Guion de cine (A4)',pg:[11906,16838],m:{t:1417,b:1417,l:2126,r:1417},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
  {n:'Nota o carta formal',st:'carta',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:276,after:160,jc:'left',first:0},
  {n:'Currículum (CV)',st:'cv',pg:[11906,16838],m:1134,font:'Calibri',sz:22,line:240,after:80,jc:'left',first:0},
  {n:'Escrito formal',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:360,after:160},
@@ -1509,7 +1548,21 @@ $('#pSave').onclick=()=>{if(!S)return;const d=document.createElement('dialog');d
  d.addEventListener('close',()=>{const n=d.querySelector('#pn').value.trim();if(d.returnValue==='ok'&&n){const e=eff(),g=S.pg;USERP.push({n,pg:[g.w,g.h],m:{t:g.top,b:g.bottom,l:g.left,r:g.right},mirror:!!g.mirror,font:e.r.font,sz:e.r.sz,line:e.p.line??240,after:e.p.after??0,jc:e.p.jc});saveP();renderPresets();msg('Preset guardado','ok')}d.remove()});d.showModal()};
 for(const [id,a] of [['#sLine','line'],['#sAfter','after'],['#sJc','jc']]){const el=$(id);el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(a,b.dataset.v)})}
 $('#sStyles').addEventListener('mousedown',e=>e.preventDefault());
-$('#sStyles').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)act('style',b.dataset.v)});
+$('#sStyles').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');if(d){e.stopPropagation();const id=d.dataset.sdel;USTY=USTY.filter(u=>u.id!==id);saveUS();
+  if(S.st.byId[id]&&!ed.querySelector(`p[data-pstyle="${CSS.escape(id)}"]`)){S.st.byId[id].remove();delete S.st.byId[id];S.stylesDirty=true}fillSelects();$('#sStyles').dataset.k='';renderSide();return}
+ const b=e.target.closest('[data-v]');if(b)act('style',b.dataset.v)});
+$('#stSave').onclick=()=>{if(!S)return;const p=selParas()[0];if(!p){msg('Poné el cursor en un párrafo con el formato que querés guardar','err');return}
+ const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>Guardar estilo</h2><label>Nombre<input id="sn" maxlength="40" required></label><p class="hint">Toma la fuente, el tamaño, la alineación y los espacios del párrafo donde está el cursor. Queda guardado para '+(usKind()?'este preset':'documentos sin preset')+'.</p><div class="act"><button value="cancel" formnovalidate>Cancelar</button><button value="ok" class="pri">Guardar</button></div></form>';document.body.append(d);
+ d.addEventListener('close',()=>{const n=d.querySelector('#sn').value.trim();d.remove();if(d.returnValue!=='ok'||!n)return;
+  const cs=getComputedStyle(p);let tn=null;{const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(x.data.trim()){tn=x;break}}const rc=getComputedStyle(tn?tn.parentElement:p);
+  const tw=v=>Math.round(parseFloat(v)*15);const e0=eff(p.dataset.pstyle),dir=S.dir[p.dataset.i]||{};const line=+(p.dataset.line??dir.line??e0.p.line??240);
+  const jc={justify:'both',center:'center',right:'right'}[cs.textAlign]||'left';const first=tw(cs.textIndent),left=tw(cs.paddingLeft);
+  const ppr=`<w:spacing w:before="${tw(cs.paddingTop)}" w:after="${tw(cs.paddingBottom)}" w:line="${line}" w:lineRule="auto"/><w:ind w:left="${left}" ${first<0?`w:hanging="${-first}"`:`w:firstLine="${first}"`}/><w:jc w:val="${jc}"/>`;
+  const f=firstFam(rc.fontFamily),sz=Math.round(parseFloat(rc.fontSize)*0.75*2),col=rc.color.match(/\d+/g)||[0,0,0],hex=col.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('').toUpperCase();
+  const rpr=`<w:rFonts w:ascii="${xesc(f)}" w:hAnsi="${xesc(f)}" w:cs="${xesc(f)}"/>${+rc.fontWeight>=600?'<w:b/>':''}${rc.fontStyle==='italic'?'<w:i/>':''}${rc.textTransform==='uppercase'?'<w:caps/>':''}${hex!=='000000'?`<w:color w:val="${hex}"/>`:''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${/underline/.test(rc.textDecorationLine)?'<w:u w:val="single"/>':''}`;
+  let id='Usr'+n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').slice(0,24);if(!/Usr./.test(id))id='UsrEstilo';let k=id,j=2;while(S.st.byId[k]||USTY.some(u=>u.id===k))k=id+j++;
+  USTY.push({id:k,name:n,kind:usKind(),ppr,rpr});saveUS();addStyle(k,n,'',ppr,rpr);fillSelects();p.dataset.pstyle=k;applyP(p);dirty();$('#sStyles').dataset.k='';sync();msg('Estilo guardado: '+n,'ok')});
+ d.showModal()};
 $('#sCfg').onclick=()=>$('#bPage').click();
 /* ---------- carátula y ejemplos por preset ---------- */
 const CI='<w:ind w:left="0" w:right="0" w:firstLine="0"/>',CL='<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
@@ -1606,7 +1659,7 @@ function mkP(st,t){const p=document.createElement('p');if(st)p.dataset.pstyle=st
 const coverPages=()=>{const c=coverEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
 function setCover(on,pages=1){
  if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;
- if(on){for(const d of COVSTY)addStyle(d[0],d[1],'',d[2],d[3]);
+ if(on){for(const d of COVSTY)addStyle(d[0],d[1],d[0],d[2],d[3]);
   const k=COVERS[S.pkind||'']?S.pkind||'':'';const list=[...COVERS[k]];const ps=list.map(([st,t])=>mkP(st,t));
   if(pages>1){const l2=COVERS2[k]||COVERS2[''];ps[ps.length-1].append(pgbr());for(const [st,t] of l2){ps.push(mkP(st,t));list.push([st,t])}}
   ps[ps.length-1].dataset.sect='1';const first=blocks()[0]||null;
@@ -1616,6 +1669,22 @@ function setCover(on,pages=1){
  else if(!blocks().length){const p=mkP('','');ed.append(p);applyP(p)}
  dirty();layout();sync();words();
 }
+function normCover(){const c=coverEls();c.forEach((b,i)=>{if(i<c.length-1)delete b.dataset.sect;else b.dataset.sect='1'})}
+const blkOf=(n,off)=>{if(n===ed){n=ed.childNodes[Math.max(0,(off||0)-1)]||ed.firstChild;return n&&n.nodeType===1?n:null}n=n&&(n.nodeType===3?n.parentElement:n);return n&&ed.contains(n)?n.closest('#ed>*'):null};
+// la carátula es una sección aparte: no se une ni se borra junto con el documento
+ed.addEventListener('beforeinput',e=>{if(!S)return;const c=coverEls();if(!c.length)return;
+ const s=getSelection();const r=(e.getTargetRanges&&e.getTargetRanges()[0])||(s.rangeCount?s.getRangeAt(0):null);if(!r)return;
+ const a=blkOf(r.startContainer,r.startOffset),b=blkOf(r.endContainer,r.endOffset);if(!a||!b)return;
+ if(c.includes(a)!==c.includes(b)){e.preventDefault();msg('La carátula es una sección aparte: no se mezcla con el documento')}},true);
+ed.addEventListener('keydown',e=>{if(!S||(e.key!=='Backspace'&&e.key!=='Delete'))return;const c=coverEls();if(!c.length)return;
+ const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return;const r=s.getRangeAt(0);const blk=blkOf(r.startContainer,r.startOffset);if(!blk)return;
+ const t=document.createRange();t.selectNodeContents(blk);
+ if(e.key==='Backspace'&&!c.includes(blk)&&blocks().find(x=>!c.includes(x))===blk){t.setEnd(r.startContainer,r.startOffset);if(!t.toString().replace(/​/g,'')){e.preventDefault()}}
+ if(e.key==='Delete'&&blk===c[c.length-1]){t.setStart(r.startContainer,r.startOffset);if(!t.toString().replace(/​/g,'')){e.preventDefault()}}},true);
+ed.addEventListener('input',()=>{if(!S)return;const c0=coverEls();if(!c0.length)return;const a=getSelection().anchorNode;const blk=blkOf(a,getSelection().anchorOffset);
+ if(!blk||!c0.includes(blk)&&!(blk.dataset.pstyle||'').startsWith('DlfCov'))return;
+ normCover();clearTimeout(pgT);zoom();
+ if(COVN>coverPages()){document.execCommand('undo');normCover();zoom();msg(coverPages()<2?'La carátula está llena. Si necesitás más lugar, elegí 2 páginas en Carátula.':'La carátula está llena (2 páginas).','err')}});
 function setCoverPages(n){const c=coverEls();if(!c.length||n===coverPages())return;clearFloats();
  if(coverPristine()){setCover(true,n);return}
  const end=c[c.length-1];
@@ -1645,14 +1714,14 @@ function renderSide(){
  const p=selParas()[0];const cur=p?(p.dataset.pstyle||S.st.defP):S.st.defP;
  const sl=styleList();const key=sl.map(x=>x.id).join('|')+'#'+JSON.stringify(eff().r);
  if($('#sStyles').dataset.k!==key){$('#sStyles').dataset.k=key;$('#sStyles').innerHTML=sl.map(x=>{const r=eff(x.id).r;
-  return `<button class="li" data-v="${esc(x.id)}"><span class="sw" style="font-family:${esc(fam(r.font))};font-size:${Math.min(17,Math.max(11,r.sz/2))}px;font-weight:${r.b?700:400};font-style:${r.i?'italic':'normal'};color:${esc(r.color||'#111')}">Aa</span><span class="tx"><b>${esc(x.label)}</b><small>${esc(r.font)} ${String(r.sz/2).replace('.',',')}${r.b?' · negrita':''}</small></span></button>`}).join('')}
+  return `<button class="li" data-v="${esc(x.id)}">${x.user?`<span class="x" data-sdel="${esc(x.id)}" title="Quitar este estilo guardado">×</span>`:''}<span class="sw" style="font-family:${esc(fam(r.font))};font-size:${Math.min(17,Math.max(11,r.sz/2))}px;font-weight:${r.b?700:400};font-style:${r.i?'italic':'normal'};color:${esc(r.color||'#111')}">Aa</span><span class="tx"><b>${esc(x.label)}</b><small>${esc(r.font)} ${String(r.sz/2).replace('.',',')}${r.b?' · negrita':''}</small></span></button>`}).join('')}
  let curLbl='';for(const b of $('#sStyles').children){const on=b.dataset.v===cur;b.classList.toggle('on',on);if(on)curLbl=b.querySelector('b').textContent}
  $('#stStyle').textContent=curLbl;
  $('#stPreset').textContent=S.preset||'—';
  {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);$('#stCov').textContent=on?'Sí':'—';
   const k=S.pkind||'';const nm={judicial:'escrito judicial',tesis:'tesis',apa:'APA',guion:'guion de cine',carta:'nota',cv:'CV'}[k];
   const np=coverPages();$('#cvPgRow').hidden=!on;for(const b of $('#cvPg').children)b.classList.toggle('on',+b.dataset.v===np);
-  $('#cvNote').textContent=(on&&COVN>np?`Ojo: la carátula ocupa ${COVN} páginas, se pasó de largo. `:'')+(on?'Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula.':'Portada editable en una sección aparte')+(nm?` · ejemplo de ${nm}.`:'.');
+  $('#cvNote').textContent=(on&&COVN>np?`Ojo: la carátula ocupa ${COVN} páginas, se pasó de largo. `:'')+(on?'Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula':'Portada editable en una sección aparte')+(nm?` · ejemplo de ${nm}.`:'.');
   $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm+' ahora'}
  const c=curP();const e=p?eff(p.dataset.pstyle):eff();const af=p?+(p.dataset.after??(S.dir[p.dataset.i]||{}).after??e.p.after??0):+(e.p.after??0);
  for(const b of $('#sLine').children)b.classList.toggle('on',+b.dataset.v===c.line);
@@ -1727,11 +1796,14 @@ $('#sHFP').addEventListener('mousedown',e=>e.preventDefault());
 $('#sHFP').addEventListener('click',async e=>{const b=e.target.closest('[data-hf]');if(!b||!S)return;const p=HFP[+b.dataset.hf];
  if((S.hf.parts.h||S.hf.parts.f)&&!S.hf.dirty&&!await ask('Esto reemplaza el encabezado y el pie que trae el documento. ¿Seguir?'))return;
  S.hf.h={text:p.h==='@doc'?S.name.replace(/\.docx$/i,''):p.h,jc:p.hj};S.hf.f={text:p.f,jc:p.fj};restore();hfChanged()});
+for(const [id,k] of [['#hfCount','count'],['#hfShow','show']])$(id).addEventListener('change',e=>{if(!S)return;S.hf[k]=Math.max(1,Math.round(+e.target.value||1));e.target.value=S.hf[k];hfChanged()});
+$('#hfAlt').addEventListener('change',e=>{if(!S)return;S.hf.alt=e.target.checked;hfChanged()});
 for(const [inp,k] of [['#hT','h'],['#fT','f']]){$(inp).addEventListener('input',e=>{if(!S)return;S.hf[k].text=e.target.value;hfChanged()})}
 for(const [sg,k] of [['#hJ','h'],['#fJ','f']]){$(sg).addEventListener('mousedown',e=>e.preventDefault());$(sg).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;S.hf[k].jc=b.dataset.v;hfChanged()})}
 const _rs=renderSide;renderSide=function(){_rs();if(!S||!V.panel||!S.hf)return;
  if(document.activeElement!==$('#hT'))$('#hT').value=S.hf.h.text;if(document.activeElement!==$('#fT'))$('#fT').value=S.hf.f.text;
  for(const [sg,k] of [['#hJ','h'],['#fJ','f']])for(const b of $(sg).children)b.classList.toggle('on',b.dataset.v===S.hf[k].jc);
+ if(document.activeElement!==$('#hfCount'))$('#hfCount').value=S.hf.count||1;if(document.activeElement!==$('#hfShow'))$('#hfShow').value=S.hf.show||1;$('#hfAlt').checked=!!S.hf.alt;
  const a=[];if(S.hf.h.text)a.push('encabezado');if(S.hf.f.text)a.push('pie');$('#stHF').textContent=a.length?a.join(' + '):'—'};
 
 /* ---------- exportar PDF / JPG ---------- */
@@ -1817,6 +1889,7 @@ async function exportPages(kind,which){
 }
 
 document.addEventListener('contextmenu',e=>{const t=e.target;if(ed.contains(t))return;if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;e.preventDefault()});
+window.__dbg={coverEls:()=>coverEls(),blocks:()=>blocks(),covn:()=>COVN};
 newDoc();
 }
 </script>
