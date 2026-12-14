@@ -16,6 +16,11 @@ La primera vez necesita internet para cargar JSZip desde cdnjs.
 - **Interfaz clásica (estilo Word 2003):** barra de menús (Archivo, Edición, Formato, Ver, Ayuda), barra estándar, barra de formato, regla en cm con los márgenes marcados y barra de estado con el conteo de palabras. Todo queda dentro de una ventana cerrada, con regla horizontal y vertical, centrada y apenas más ancha que la hoja. Tema oscuro con la paleta, la tipografía (Inter) y las medidas de 3D Camera Pin, con acento amarillo.
 - **Vistas como en Word:** Diseño de impresión, Diseño web y Borrador; zoom Ajustar, Ancho de página, Ancho de texto, Página completa y de 50 a 200% (también con Ctrl + rueda), y control de zoom en la barra de estado.
 - **Se adapta al monitor:** escala automática de la interfaz en pantallas grandes (4K), o fija en 100/125/150% desde Ver › Interfaz.
+- **Páginas como en Word:** hojas separadas con sombra y el texto pasa de hoja cortando por renglón; vista lado a lado (dos páginas) si entran en la pantalla.
+- **Encabezado y pie de página:** con presets y números de página ({pág}, {total}) que Word actualiza solo.
+- **Mayúscula automática** al empezar cada oración (se puede apagar).
+- **Fiel al documento original:** fuentes incrustadas, estilos de carácter, resaltado, bordes y fondos, listas numeradas, tablas con su estilo, imágenes, letra capital, saltos de página e índice con líneas de puntos.
+- **Ventana y panel arrastrables** para ajustar el ancho.
 - **Panel lateral plegable:** estilos con vista previa, presets de documento (incluye *Escrito judicial (Argentina)*: A4, Times New Roman 12, interlineado 1,5, justificado, márgenes simétricos 5 / 2,5 / 5 / 1,5 cm), presets propios, párrafo, hoja y estado de compatibilidad.
 - **Márgenes simétricos (doble faz):** se guardan con la misma opción que usa Word, con márgenes interior y exterior.
 - **Formato:** estilos de párrafo (Normal, Título, Título 1–3), fuente, tamaño, negrita, cursiva, subrayado, alineación, interlineado y espacio después del párrafo.
