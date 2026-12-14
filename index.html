@@ -48,7 +48,9 @@ button,select,input{font:inherit;color:var(--ink)}
 #top button.pri:hover{background:var(--acc)}
 #top select{height:24px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:4px;padding:0 4px;cursor:pointer;font-size:13px}
 #top select:hover{border-color:var(--line-hi)}
-#fFont{width:140px}#fSize{width:54px}#fStyle{width:116px}#fLine{width:72px}#fAfter{width:80px}#fZoom{width:140px}
+#fFont{width:140px}#fSize{width:54px}#fStyle{width:116px}#fLine{width:72px}#fAfter{width:80px}#fZoom{width:138px}#sPgMode{width:88px}
+#top .zg{display:inline-flex;align-items:center;gap:2px}#top .zg #sPgMode{margin-right:6px}#top button.zb{font-size:16px;font-weight:400;color:var(--mut)}#top button.zb:hover{color:var(--ink)}
+#top button.fs{width:auto;padding:0 5px;font:600 12px Inter,"Segoe UI",sans-serif;gap:1px;display:inline-flex;align-items:center}#top button.fs sub,#top button.fs sup{font-size:8px;color:var(--mut)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .dd{position:absolute;z-index:60;min-width:220px;background:var(--btn);border:1px solid var(--line-hi);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:4px;font-size:13px;color:var(--ink);display:none}
 .dd.open{display:block}
@@ -65,12 +67,11 @@ button,select,input{font:inherit;color:var(--ink)}
 #sbar .zc button{width:20px;height:20px;border:0;background:none;color:var(--txt);cursor:pointer;border-radius:3px;font-size:14px;line-height:1}
 #sbar .zc button:hover{background:var(--btn-hi)}
 #sbar .zc select{height:20px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:3px;font-size:11.5px;margin-right:6px}
-#zRange{width:90px;accent-color:var(--acc)}
 #zPct{min-width:38px;text-align:right}
 #top,#sbar{zoom:var(--uiz,1)}#cm,dialog{zoom:var(--uiz,1)}
 
 body[data-view=web] #page,body[data-view=draft] #page{box-shadow:0 0 0 1px #3a3a3a}
-@media (max-width:900px){#sbar .zc #zRange{width:60px}#sbar>span{padding:3px 6px}#sWords,#sInfo{display:none}}
+@media (max-width:900px){#sbar>span{padding:3px 6px}#sWords,#sInfo{display:none}}
 #msg.ok{color:#7cc597}#msg.err{color:#ff7a70}
 #ruler{position:absolute;top:calc(2px * var(--uiz,1));height:calc(15px * var(--uiz,1));background:#fff1;border:1px solid var(--line);overflow:hidden}
 #rstrip{flex:none;height:calc(20px * var(--uiz,1));background:var(--bar);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
@@ -138,8 +139,9 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <button class="ic" data-act="redo" title="Rehacer (Ctrl+Y)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l3 3-3 3"/><path d="M14 6.5H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
     <span class="sep"></span>
     <button id="bPage" title="Tamaño de hoja, márgenes y fuente base"><svg style="vertical-align:-3px;margin-right:5px" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx=".5"/><rect x="5.2" y="3.7" width="5.6" height="8.6" stroke-dasharray="1.4 1.4"/></svg>Página…</button>
-    <select id="fZoom" title="Zoom"><option value="fit">Ajustar</option><option value="pagew">Ancho de página</option><option value="textw">Ancho de texto</option><option value="whole">Página completa</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
     <span class="sp"></span>
+    <span class="zg"><select id="sPgMode" title="Distribución de páginas"><option value="auto">Auto</option><option value="stack">Vertical</option><option value="side">Lado a lado</option></select><button class="ic zb" id="zMinus" title="Alejar (Ctrl+rueda)">−</button><select id="fZoom" title="Zoom"><option value="fit">Ajustar</option><option value="pagew">Ancho de página</option><option value="textw">Ancho de texto</option><option value="whole">Página completa</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button class="ic zb" id="zPlus" title="Acercar (Ctrl+rueda)">+</button></span>
+    <span class="sep"></span>
     <button id="bNew" hidden></button><button id="bOpen" hidden></button>
     <button class="xb" id="bPdf" title="Exportar a PDF">PDF<i>▾</i></button>
     <button class="xb" id="bJpg" title="Exportar a JPG">JPG<i>▾</i></button>
@@ -150,6 +152,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <select id="fStyle" title="Estilo de párrafo"></select>
     <select id="fFont" title="Fuente"></select>
     <select id="fSize" title="Tamaño"></select>
+    <button class="ic fs" id="fGrow" title="Agrandar fuente (Ctrl+Shift+>)">A<sup>▲</sup></button><button class="ic fs" id="fShrink" title="Achicar fuente (Ctrl+Shift+<)" style="font-size:10.5px">A<sub>▼</sub></button>
     <span class="sep"></span>
     <button class="ic" data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
     <button class="ic" data-cmd="italic" title="Cursiva (Ctrl+I)"><i style="font-family:Georgia,serif">K</i></button>
@@ -264,6 +267,11 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 <aside id="side" aria-label="Panel">
   <section class="step" data-k="estilos"><h2 tabindex="0">Estilos<span class="st" id="stStyle">Normal</span></h2><div class="body"><div class="list" id="sStyles"></div></div></section>
   <section class="step" data-k="presets"><h2 tabindex="0">Presets<span class="st" id="stPreset">—</span></h2><div class="body"><div class="list" id="sPresets"></div><button class="ghostbtn" id="pSave" title="Guardar la configuración actual como preset">+ Guardar actual como preset</button></div></section>
+  <section class="step" data-k="caratula"><h2 tabindex="0">Carátula<span class="st" id="stCov">—</span></h2><div class="body">
+    <div class="knobrow"><span>Carátula</span><div class="seg" id="cvSeg"><button data-v="0">No</button><button data-v="1">Sí, al inicio</button></div></div>
+    <p class="note" id="cvNote">Agrega una página de portada editable antes de todo, con un ejemplo según el preset.</p>
+    <button class="ghostbtn" id="cvEx" title="Reemplaza el contenido por un ejemplo del preset para modificar">Cargar ejemplo del preset</button>
+  </div></section>
   <section class="step" data-k="parrafo"><h2 tabindex="0">Párrafo<span class="st" id="stPara">—</span></h2><div class="body">
     <div class="knobrow"><span>Interlineado</span><div class="seg" id="sLine"><button data-v="240">1,0</button><button data-v="276">1,15</button><button data-v="360">1,5</button><button data-v="480">2,0</button></div></div>
     <div class="knobrow"><span>Después</span><div class="seg" id="sAfter"><button data-v="0">0</button><button data-v="120">6</button><button data-v="160">8</button><button data-v="240">12</button></div></div>
@@ -292,7 +300,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
   <span id="sWords">0 palabras</span>
   <span id="sInfo" hidden></span>
   <span id="msg"></span>
-  <span class="zc"><select id="sPgMode" title="Páginas"><option value="auto">Páginas: auto</option><option value="stack">Una debajo de otra</option><option value="side">Lado a lado</option></select><select id="sView" title="Vista"><option value="print">Impresión</option><option value="web">Web</option><option value="draft">Borrador</option></select><button id="zMinus" title="Alejar">−</button><input id="zRange" type="range" min="25" max="300" step="5" value="100" aria-label="Zoom"><button id="zPlus" title="Acercar">+</button><b id="zPct">100%</b></span>
+  <span class="zc"><select id="sView" title="Vista"><option value="print">Impresión</option><option value="web">Web</option><option value="draft">Borrador</option></select><b id="zPct">100%</b></span>
 </div>
 </div>
 <input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
@@ -480,6 +488,7 @@ async function load(zip,name){
   for(const k of ['minor','major']){const f=t.getElementsByTagNameNS(A,k+'Font')[0];const l=f&&[...f.children].find(c=>c.localName==='latin');if(l&&l.getAttribute('typeface'))theme[k]=l.getAttribute('typeface')}}
  S={zip,name,docPath,docXml,src,stylesPath,theme,st:null,rpr:[],sig:[],dirty:false};
  S.st=loadStyles(stDoc);
+ S.pkind=(Object.entries(PSTYLES).find(([k,v])=>S.st.byId[v.defs[0][0]])||[''])[0];
  const body=kid(src.documentElement,'body');
  const sp=kid(body,'sectPr');const sz=kid(sp,'pgSz'),mg=kid(sp,'pgMar');
  S.pg={w:+(wa(sz,'w')||11906),h:+(wa(sz,'h')||16838),orient:wa(sz,'orient')||'portrait',header:+(wa(mg,'header')||708),footer:+(wa(mg,'footer')||708),top:+(wa(mg,'top')||1417),bottom:+(wa(mg,'bottom')||1417),left:+(wa(mg,'left')||1701),right:+(wa(mg,'right')||1701)};
@@ -840,7 +849,7 @@ function paginate(G){
 }
 function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,i+1).replace(/\{total\}/gi,PAGES)}
 function hfHtml(G,i,ml,mr){
- if(!S.hf)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
+ if(!S.hf||i===0&&coverEls().length)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
  if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':S.hf.h.jc}">${esc(hfText(S.hf.h.text,i))}</div>`;
  if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':S.hf.f.jc}">${esc(hfText(S.hf.f.text,i))}</div>`;
  return h}
@@ -852,7 +861,7 @@ function drawSheets(G){
 }
 function layoutStack(G){
  for(const b of ed.children)b.style.breakBefore='';
- const es=ed.style;es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill='';es.display='flow-root';
+ const es=ed.style;es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount='';es.display='flow-root';
  es.width=G.PW+'px';es.padding=`${G.MT}px ${G.MR}px ${G.MB}px ${G.ML}px`;
  paginate(G);
  const extra=S.pg.mirror&&PAGES>1?Math.max(0,G.ML-G.MR):0;
@@ -862,9 +871,12 @@ function layoutStack(G){
 function layoutSide(G){
  clearFloats();for(const b of ed.children)b.style.breakBefore=b.dataset.pbb==='1'?'column':'';const es=ed.style,cg=G.MR+GAP+G.ML;
  es.display='block';es.position='absolute';es.left=G.ML+'px';es.top=G.MT+'px';es.padding='0';es.minHeight='0';es.height=G.TH+'px';
- es.columnWidth=G.TW+'px';es.columnGap=cg+'px';es.columnFill='auto';es.width=G.TW+'px';
- const n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
- es.width=(n*G.TW+(n-1)*cg)+'px';PAGES=n;
+ es.columnCount='';es.columnWidth=G.TW+'px';es.columnGap=cg+'px';es.columnFill='auto';es.width=G.TW+'px';
+ let n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
+ // cantidad fija de columnas: con column-width (mínimo) y zoom fraccional el redondeo puede quitar una columna y ensancharlas
+ es.columnWidth='auto';
+ for(let k=0;k<4;k++){es.columnCount=n;es.width=(n*G.TW+(n-1)*cg)+'px';if(ed.scrollWidth<=ed.clientWidth+2)break;n++}
+ PAGES=n;
  page.style.width=(n*G.PW+(n-1)*GAP)+'px';page.style.minHeight='0';page.style.height=G.PH+'px';
  drawSheets(G);
 }
@@ -880,7 +892,7 @@ function zoom(){
   $('#win').style.width=V.winW&&V.view!=='web'?`min(calc(100% - 16px), ${V.winW}px)`:'';}
  const avW=ws.clientWidth-52,avH=ws.clientHeight-40;
  document.body.dataset.view=V.view;$('#sView').value=V.view;$('#sPgMode').value=V.pages;
- const zs=$('#fZoom');if(zs.value!==V.zoom){if(![...zs.options].some(o=>o.value===V.zoom))zs.add(new Option(Math.round(+V.zoom*100)+'%',V.zoom));zs.value=V.zoom}
+ const zs=$('#fZoom');if(zs.value!==V.zoom){for(const o of [...zs.options])if(o.dataset.c)o.remove();if(![...zs.options].some(o=>o.value===V.zoom)){const o=new Option(Math.round(+V.zoom*100)+'%',V.zoom);o.dataset.c=1;zs.add(o)}zs.value=V.zoom}
  const es=ed.style,v=V.zoom;
  if(V.view==='print'){
   const zWhole1=Math.min(avW/G.PW,(avH-24)/G.PH);
@@ -888,11 +900,11 @@ function zoom(){
   SIDE=V.pages==='side'||(V.pages==='auto'&&base*(2*G.PW+GAP)<=avW);
   const unit=SIDE?2*G.PW+GAP:G.PW;
   Z=v==='fit'?Math.min(UIZ,avW/unit):v==='pagew'?avW/unit:v==='textw'?avW/unit*G.PW/(G.TW+48):v==='whole'?Math.min(avW/unit,(avH-24)/G.PH):+v;
-  page.classList.add('paged');
+  page.classList.add('paged');page.style.zoom=1;
   if(SIDE)layoutSide(G);else layoutStack(G);
  }else{
   SIDE=false;page.classList.remove('paged');clearFloats();$('#sheets').innerHTML='';PAGES=1;
-  es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill='';es.display='flow-root';es.width='';
+  es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount='';es.display='flow-root';es.width='';
   page.style.height='';
   if(V.view==='draft'){
    page.style.width=(G.TW+64)+'px';page.style.minHeight='0';es.padding='24px 32px';es.minHeight=Math.max(200,avH-40)+'px';
@@ -907,7 +919,7 @@ function zoom(){
  const pwPx=page.offsetWidth;
  zoomer.style.width=pwPx*Z+'px';zoomer.style.height=page.offsetHeight*Z+'px';
  const showR=V.ruler&&V.view==='print';$('#rstrip').hidden=!showR;$('#vruler').hidden=!showR||SIDE;if(showR){ruler(Z);if(!SIDE)vruler(Z)}
- const pct=Math.round(Z*100);$('#zPct').textContent=pct+'%';$('#zRange').value=pct;
+ const pct=Math.round(Z*100);$('#zPct').textContent=pct+'%';
  $('#sPages').textContent=PAGES===1?'1 página':PAGES+' páginas';
  $('#bCap').classList.toggle('on',!!V.autocap);
 }
@@ -1004,6 +1016,7 @@ async function save(){
   const had=!!kid(sect,'pgMar');const mg=child(sect,'pgMar',ORD.sectPr);for(const k of ['top','right','bottom','left'])setW(mg,k,g[k]);
   if(!had){setW(mg,'header',708);setW(mg,'footer',708);setW(mg,'gutter',0)}}
  await applyHF(out,sect);
+ {const tp=kid(sect,'titlePg'),want=coverEls().length>0;if(want&&!tp){child(sect,'titlePg',ORD.sectPr);S.tpAdded=true}else if(!want&&tp&&S.tpAdded){tp.remove();S.tpAdded=false}}
  {let xs=ser(out);const ot=S.docXml.match(/<w:document\b[^>]*>/),nt=xs.match(/<w:document\b[^>]*>/);if(ot&&nt)xs=xs.replace(nt[0],ot[0]);
   const od=S.docXml.match(/^<\?xml[^>]*\?>\s*/);if(od)xs=xs.replace(/^<\?xml[^>]*\?>\s*/,od[0]);
   S.zip.file(S.docPath,xs,{createFolders:false})}
@@ -1088,6 +1101,10 @@ function caretSpan(css){
  const sp=document.createElement('span');sp.dataset.caret='';Object.assign(sp.style,css);sp.textContent='​';r.insertNode(sp);
  const nr=document.createRange();nr.setStart(sp.firstChild,1);nr.collapse(true);s.removeAllRanges();s.addRange(nr);saved=nr.cloneRange();return true}
 function setFont(v){if(!caretSpan({fontFamily:fam(v)}))document.execCommand('fontName',false,v);dirty();sync()}
+const PTSTEP=[8,9,10,10.5,11,12,14,16,18,20,22,24,26,28,36,48,72];
+function stepSize(d){if(!S)return;const cur=+$('#fSize').value||12;let n;
+ if(d>0)n=PTSTEP.find(v=>v>cur)??Math.min(1638,Math.floor(cur/10)*10+10);else{n=[...PTSTEP].reverse().find(v=>v<cur);if(n==null)n=Math.max(1,cur-1);if(cur>72)n=Math.max(72,Math.ceil(cur/10)*10-10)}
+ setSize(n)}
 function setSize(v){S.pend=+v;if(!caretSpan({fontSize:v+'pt'})){document.execCommand('fontSize',false,'7');normalize()}dirty();sync()}
 const dirty=()=>{if(S)S.dirty=true};
 ed.addEventListener('input',()=>{dirty();for(const c of ed.querySelectorAll('span[data-caret]')){const t=c.firstChild;if(t&&t.nodeType===3&&t.data.length>1&&t.data.includes('\u200b')){const sel=getSelection();const inT=sel.anchorNode===t;const off=sel.anchorOffset;const i=t.data.indexOf('\u200b');t.deleteData(i,1);delete c.dataset.caret;if(inT){const r=document.createRange();r.setStart(t,Math.max(0,off-(i<off?1:0)));r.collapse(true);sel.removeAllRanges();sel.addRange(r)}}}if(ed.querySelector('font[size="7"],[style*="xxx-large"]'))normalize();for(const p of ed.children)if(p.tagName==='P'&&!p.style.fontFamily)applyP(p)});
@@ -1101,6 +1118,8 @@ $('#fAfter').addEventListener('change',e=>{restore();for(const p of selParas()){
 $('#fStyle').addEventListener('change',e=>{restore();for(const p of selParas()){if(e.target.value===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=e.target.value;applyP(p)}dirty();sync()});
 $('#fFont').addEventListener('change',e=>{restore();setFont(e.target.value)});
 $('#fSize').addEventListener('change',e=>{restore();setSize(e.target.value)});
+for(const [id,d] of [['#fGrow',1],['#fShrink',-1]]){const b=$(id);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{restore();stepSize(d)})}
+ed.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key;const d=(k==='>'||e.shiftKey&&(k==='.'||e.code==='Period')||k===']')?1:(k==='<'||e.shiftKey&&(k===','||e.code==='Comma')||k==='[')?-1:0;if(!d)return;e.preventDefault();stepSize(d)});
 $('#fZoom').addEventListener('change',e=>setZoom(e.target.value));
 ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'');t.split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)});dirty()});
 ed.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault()}});
@@ -1153,9 +1172,13 @@ function openCm(x,y){
  const st=document.queryCommandState.bind(document);
  cmEl.innerHTML=`<div class="mini">
   <select data-a="size" title="Tamaño">${PT.map(v=>`<option value="${v}"${+cur===v?' selected':''}>${String(v).replace('.',',')}</option>`).join('')}</select>
+  <button data-a="grow" title="Agrandar fuente (Ctrl+Shift+&gt;)"><span style="font-weight:600">A<small style="font-size:8px">▲</small></span></button><button data-a="shrink" title="Achicar fuente (Ctrl+Shift+&lt;)"><span style="font-weight:600;font-size:11px">A<small style="font-size:7px">▼</small></span></button>
   <button data-a="bold" title="Negrita"><b>N</b></button><button data-a="italic" title="Cursiva"><i style="font-family:Georgia,serif">K</i></button><button data-a="underline" title="Subrayado"><u>S</u></button>
   ${['left','center','right','both'].map(k=>`<button data-a="jc" data-v="${k}" title="Alinear">${AL[k]}</button>`).join('')}
  </div>
+ <button class="it" data-a="grow">Agrandar fuente<kbd>Ctrl+Shift+&gt;</kbd></button>
+ <button class="it" data-a="shrink">Achicar fuente<kbd>Ctrl+Shift+&lt;</kbd></button>
+ <hr>
  <button class="it" data-a="cut"${has?'':' disabled'}>Cortar<kbd>Ctrl+X</kbd></button>
  <button class="it" data-a="copy"${has?'':' disabled'}>Copiar<kbd>Ctrl+C</kbd></button>
  <button class="it" data-a="paste">Pegar<kbd>Ctrl+V</kbd></button>
@@ -1192,6 +1215,7 @@ async function act(a,v){
   case 'save':return save();
   case 'undo':case 'redo':document.execCommand(a);break;
   case 'bold':case 'italic':case 'underline':document.execCommand(a);break;
+  case 'grow':case 'shrink':stepSize(a==='grow'?1:-1);return;
   case 'jc':paras(p=>{const def=eff(p.dataset.pstyle).p.jc||'left';if(v===def&&(S.dir[p.dataset.i]||{}).jc===undefined)delete p.dataset.jc;else p.dataset.jc=v});break;
   case 'cut':case 'copy':document.execCommand(a);if(a==='copy')return;break;
   case 'paste':try{const t=await navigator.clipboard.readText();restore();t.replace(/\r/g,'').split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)})}catch(err){msg('El navegador no deja pegar desde el menú: usá Ctrl+V','err');return}break;
@@ -1217,7 +1241,9 @@ async function act(a,v){
  }
  dirty();sync();words();
 }
-cmEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||b.tagName==='SELECT')return;closeCm();act(b.dataset.a,b.dataset.v)});
+cmEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||b.tagName==='SELECT')return;
+ if(b.closest('.mini')&&(b.dataset.a==='grow'||b.dataset.a==='shrink')){act(b.dataset.a);const se=cmEl.querySelector('.mini select');if(se){const v=$('#fSize').value;if(![...se.options].some(o=>o.value===v))se.add(new Option(v.replace('.',','),v));se.value=v}return}
+ closeCm();act(b.dataset.a,b.dataset.v)});
 document.addEventListener('mousedown',e=>{if(!cmEl.contains(e.target))closeCm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCm()});
 ws.addEventListener('scroll',closeCm);window.addEventListener('blur',closeCm);
@@ -1274,7 +1300,6 @@ function words(){const t=ed.innerText.trim();{const n=t?t.split(/\s+/).length:0;
 ed.addEventListener('input',()=>{clearTimeout(words.t);words.t=setTimeout(words,300)});
 function aboutDlg(){const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>DocX Lite Fast</h2><p class="hint" style="font-size:13px;line-height:1.5">Editor liviano de .docx. Los párrafos que no tocás se guardan exactamente igual que en el original; los que editás se reescriben conservando sus propiedades. Tablas, imágenes y links se conservan tal cual.</p><div class="act"><button value="ok" class="pri">Cerrar</button></div></form>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal()}
 
-$('#zRange').addEventListener('input',e=>setZoom((+e.target.value/100).toFixed(2)));
 $('#zMinus').onclick=()=>setZoom((Math.max(25,Math.round(Z*100/10)*10-10)/100).toFixed(2));
 $('#zPlus').onclick=()=>setZoom((Math.min(400,Math.round(Z*100/10)*10+10)/100).toFixed(2));
 $('#sView').addEventListener('change',e=>setView(e.target.value));
@@ -1330,16 +1355,18 @@ const PSTYLES={
   ['DlfCvPuesto','Puesto o título','','<w:keepNext/><w:spacing w:before="120" w:after="0"/>','<w:b/>']]}
 };
 const GORDER=['DlfGuionAccion','DlfGuionPersonaje','DlfGuionDialogo','DlfGuionAcotacion','DlfGuionTransicion','DlfGuionEscena'];
+function addStyle(id,name,next,ppr,rpr){
+ const d=S.st.doc;if(!d||S.st.byId[id])return;
+ const x=parse(`<w:style xmlns:w="${W}" w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${S.st.defP||'Normal'}"/><w:next w:val="${next||S.st.defP||'Normal'}"/><w:uiPriority w:val="1"/><w:qFormat/><w:pPr>${ppr}</w:pPr>${rpr?'<w:rPr>'+rpr+'</w:rPr>':''}</w:style>`).documentElement;
+ const st=d.importNode(x,true);for(const a of [...st.attributes])if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')st.removeAttributeNode(a);
+ d.documentElement.appendChild(st);S.st.byId[id]=st;S.stylesDirty=true}
 function setPresetStyles(kind){
  const d=S.st.doc;if(!d)return;const root=d.documentElement;
  // quitar los estilos de presets anteriores y pasar sus párrafos a Normal
- for(const id of Object.keys(S.st.byId)){if(!id.startsWith('Dlf'))continue;S.st.byId[id].remove();delete S.st.byId[id]}
- for(const p of ed.querySelectorAll('p[data-pstyle^="Dlf"]')){delete p.dataset.pstyle;applyP(p)}
+ for(const id of Object.keys(S.st.byId)){if(!id.startsWith('Dlf')||id.startsWith('DlfCov'))continue;S.st.byId[id].remove();delete S.st.byId[id]}
+ for(const p of ed.querySelectorAll('p[data-pstyle^="Dlf"]:not([data-pstyle^="DlfCov"])')){delete p.dataset.pstyle;applyP(p)}
  const set=PSTYLES[kind];
- if(set)for(const [id,name,next,ppr,rpr] of set.defs){
-  const x=parse(`<w:style xmlns:w="${W}" w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${S.st.defP||'Normal'}"/><w:next w:val="${next||S.st.defP||'Normal'}"/><w:uiPriority w:val="1"/><w:qFormat/><w:pPr>${ppr}</w:pPr>${rpr?'<w:rPr>'+rpr+'</w:rPr>':''}</w:style>`).documentElement;
-  const st=d.importNode(x,true);for(const a of [...st.attributes])if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')st.removeAttributeNode(a);
-  root.appendChild(st);S.st.byId[id]=st}
+ if(set)for(const [id,name,next,ppr,rpr] of set.defs)addStyle(id,name,next,ppr,rpr);
  S.stylesDirty=true;fillSelects();
  const ps=[...ed.children].filter(p=>p.tagName==='P'&&!p.classList.contains('lock'));
  if(set&&set.start&&ps.length===1&&!ps[0].textContent.trim()){ps[0].dataset.pstyle=set.start;applyP(ps[0])}
@@ -1384,7 +1411,10 @@ async function applyPreset(k){
  setNormal({first:0,jc:'left',after:0,...p});S.preset=p.n;
  if(p.hf&&S.hf){S.hf.h={text:p.hf.h,jc:p.hf.hj};S.hf.f={text:p.hf.f,jc:p.hf.fj};S.hf.dirty=true;S.hf.fromPreset=true}
  else if(S.hf&&S.hf.fromPreset){S.hf.h={text:'',jc:'center'};S.hf.f={text:'',jc:'center'};S.hf.dirty=true;S.hf.fromPreset=false}
+ const prevKind=S.pkind;S.pkind=p.user?'':(p.st||'');
  if(!p.user)setPresetStyles(p.st||'');
+ if(EXAMPLES[S.pkind]&&(bodyEmpty()||examplePristine())){const hadCov=coverEls().length>0,pc=coverPristine();fillExample(S.pkind);if(!hadCov||pc)setCover(true)}
+ else if(coverEls().length&&coverPristine()&&prevKind!==S.pkind)setCover(true);
  restore();layout();dirty();sync();msg('Preset aplicado: '+p.n+(p.st==='guion'?' · usá Tab para cambiar de elemento':p.st?' · sus estilos están en la lista de Estilos':''),'ok');
 }
 $('#sPresets').addEventListener('mousedown',e=>e.preventDefault());
@@ -1395,6 +1425,113 @@ for(const [id,a] of [['#sLine','line'],['#sAfter','after'],['#sJc','jc']]){const
 $('#sStyles').addEventListener('mousedown',e=>e.preventDefault());
 $('#sStyles').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)act('style',b.dataset.v)});
 $('#sCfg').onclick=()=>$('#bPage').click();
+/* ---------- carátula y ejemplos por preset ---------- */
+const CI='<w:ind w:left="0" w:right="0" w:firstLine="0"/>',CL='<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
+const COVSTY=[
+ ['DlfCovEncabezado','Carátula · institución','<w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>','<w:b/><w:caps/>'],
+ ['DlfCovTitulo','Carátula · título','<w:spacing w:before="2880" w:after="240" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>','<w:b/><w:sz w:val="40"/><w:szCs w:val="40"/>'],
+ ['DlfCovSubtitulo','Carátula · subtítulo','<w:spacing w:before="0" w:after="1440" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>','<w:sz w:val="28"/><w:szCs w:val="28"/>'],
+ ['DlfCovDato','Carátula · dato','<w:spacing w:before="0" w:after="80" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>',''],
+ ['DlfCovPie','Carátula · pie','<w:spacing w:before="2160" w:after="80" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>',''],
+ ['DlfCovTituloGuion','Carátula · título del guion','<w:spacing w:before="4320" w:after="480" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>','<w:caps/><w:u w:val="single"/>'],
+ ['DlfCovContactoIni','Carátula · contacto (1ª línea)','<w:spacing w:before="5040" w:after="0" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="left"/>',''],
+ ['DlfCovContacto','Carátula · contacto',CL+CI+'<w:jc w:val="left"/>','']];
+const YR=new Date().getFullYear();
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const HOY=(d=>`${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`)(new Date());
+const COVERS={
+ '':[['DlfCovTitulo','Título del documento'],['DlfCovSubtitulo','Subtítulo o descripción breve'],['DlfCovDato','Autor: Nombre Apellido'],['DlfCovPie','Buenos Aires, '+HOY]],
+ judicial:[['DlfCovEncabezado','Poder Judicial de la Nación'],['DlfCovDato','Juzgado Nacional de Primera Instancia en lo Civil N° __'],['DlfCovDato','Secretaría N° __'],
+  ['DlfCovTitulo','“PÉREZ, JUAN c/ GÓMEZ, MARÍA s/ DAÑOS Y PERJUICIOS”'],['DlfCovSubtitulo',`Expte. N° 12.345/${YR}`],
+  ['DlfCovDato','Parte actora: Juan Pérez'],['DlfCovDato','Letrado patrocinante: Dr. Nombre Apellido — T° __ F° __ CPACF'],['DlfCovPie','Buenos Aires, '+HOY]],
+ tesis:[['DlfCovEncabezado','Universidad de Buenos Aires'],['DlfCovDato','Facultad de ____________'],['DlfCovDato','Carrera de ____________'],
+  ['DlfCovTitulo','Título de la tesis'],['DlfCovSubtitulo','Tesis para optar al título de Licenciado/a en ____________'],
+  ['DlfCovDato','Autor/a: Nombre Apellido'],['DlfCovDato','Director/a: Dr./Dra. Nombre Apellido'],['DlfCovDato','Codirector/a: Mg. Nombre Apellido'],['DlfCovPie','Buenos Aires, '+YR]],
+ apa:[['DlfCovTitulo','Título del trabajo: subtítulo del trabajo'],['DlfCovDato','Nombre Apellido'],['DlfCovDato','Departamento / Facultad, Universidad'],['DlfCovDato','Materia (código): Nombre de la materia'],['DlfCovDato','Prof. Nombre Apellido'],['DlfCovDato',HOY]],
+ guion:[['DlfCovTituloGuion','Título de la película'],['DlfCovDato','Escrito por'],['DlfCovDato','Nombre Apellido'],['DlfCovDato','Basado en “Obra original”, de Autor'],
+  ['DlfCovContactoIni','Nombre Apellido'],['DlfCovContacto','+54 9 11 0000-0000'],['DlfCovContacto','nombre@correo.com'],['DlfCovContacto',`Registro DNDA N° ______ (${YR})`]],
+ carta:[['DlfCovTitulo','Nota'],['DlfCovSubtitulo','Asunto: motivo de la nota'],['DlfCovDato','Para: Nombre Apellido — Cargo, Empresa'],['DlfCovDato','De: Nombre Apellido'],['DlfCovPie','Buenos Aires, '+HOY]],
+ cv:[['DlfCovTitulo','Nombre Apellido'],['DlfCovSubtitulo','Profesión u orientación'],['DlfCovDato','Buenos Aires, Argentina'],['DlfCovDato','+54 9 11 0000-0000 · nombre@correo.com'],['DlfCovDato','linkedin.com/in/usuario']]
+};
+const EXAMPLES={
+ guion:[['DlfGuionEscena','EXT. AZOTEA DE UN EDIFICIO – NOCHE'],
+  ['DlfGuionAccion','Buenos Aires se extiende hasta el horizonte. Sopla viento. LUCÍA (30), campera de cuero, mira la ciudad apoyada en la baranda.'],
+  ['DlfGuionAccion','La puerta de la terraza se abre de golpe. Entra TOMÁS (35), agitado.'],
+  ['DlfGuionPersonaje','Tomás'],['DlfGuionAcotacion','(sin aire)'],['DlfGuionDialogo','Te busqué por todos lados. ¿Por qué no atendías?'],
+  ['DlfGuionPersonaje','Lucía'],['DlfGuionDialogo','Porque sabía que ibas a venir igual.'],
+  ['DlfGuionAccion','Tomás se acerca. Quedan uno al lado del otro, mirando las luces de la ciudad.'],
+  ['DlfGuionPersonaje','Tomás'],['DlfGuionDialogo','¿Y ahora qué hacemos?'],
+  ['DlfGuionPersonaje','Lucía'],['DlfGuionAcotacion','(sonríe)'],['DlfGuionDialogo','Ahora bajamos. Y no le contamos nada a nadie.'],
+  ['DlfGuionTransicion','Corte a:'],
+  ['DlfGuionEscena','INT. ASCENSOR – CONTINUO'],
+  ['DlfGuionAccion','Las puertas se cierran. Silencio incómodo. Lucía aprieta el botón de planta baja.']],
+ judicial:[['DlfJudObjeto','Se presenta. Constituye domicilio. Promueve demanda.'],['DlfJudDestinatario','Señor Juez:'],
+  ['',`NOMBRE APELLIDO, DNI N° 00.000.000, por derecho propio, con domicilio real en calle ________ N° ___ de esta Ciudad, constituyendo domicilio procesal en ________ N° ___, CABA, y electrónico en CUIT N° 20-00000000-0, con el patrocinio letrado del Dr. Nombre Apellido (T° __ F° __ CPACF), en los autos caratulados “PÉREZ, JUAN c/ GÓMEZ, MARÍA s/ DAÑOS Y PERJUICIOS” (Expte. N° 12.345/${YR}), a V.S. respetuosamente digo:`],
+  ['DlfJudTitulo','I. Objeto'],['','Que vengo por el presente a promover demanda contra ________, con domicilio en ________, por la suma de PESOS ________ ($ ____), o lo que en más o en menos resulte de la prueba a producirse, con más sus intereses y costas.'],
+  ['DlfJudTitulo','II. Hechos'],['','Que el día __ de ________ de ____, siendo aproximadamente las __ horas, ________. (Relatar los hechos en forma clara y cronológica.)'],
+  ['DlfJudTitulo','III. Derecho'],['','Fundo el derecho que me asiste en lo dispuesto por los arts. 1716, 1737, 1738 y concordantes del Código Civil y Comercial de la Nación, y en la doctrina y jurisprudencia aplicables.'],
+  ['DlfJudTitulo','IV. Prueba'],['','Ofrezco la siguiente prueba: a) Documental: ________. b) Testimonial: ________. c) Pericial: ________.'],
+  ['DlfJudTitulo','V. Petitorio'],['','Por todo lo expuesto, a V.S. solicito: 1) Me tenga por presentado, por parte y por constituido el domicilio indicado. 2) Se corra traslado de la demanda. 3) Oportunamente, se haga lugar a la misma, con costas.'],
+  ['DlfJudCierre','Proveer de conformidad,'],['DlfJudCierre','SERÁ JUSTICIA.']],
+ tesis:[['DlfTesisCapitulo','Capítulo 1. Introducción'],['DlfTesisSubtitulo','1.1 Planteamiento del problema'],
+  ['','Presentá aquí el tema de investigación, su relevancia y el contexto en el que se inscribe. Explicá qué problema concreto aborda el trabajo y por qué vale la pena estudiarlo.'],
+  ['','Este párrafo de ejemplo usa la fuente, el interlineado y la sangría del preset. Reemplazalo por tu propio texto.'],
+  ['DlfCita','Las citas textuales de más de cuarenta palabras van en un bloque aparte, con sangría a ambos lados y un tamaño de letra menor, sin comillas (Apellido, 2020, p. 15).'],
+  ['DlfTesisSubtitulo','1.2 Objetivos'],['','Objetivo general: ________. Objetivos específicos: ________.'],
+  ['DlfTesisSubtitulo','1.3 Estructura del trabajo'],['','El capítulo 2 presenta el marco teórico; el capítulo 3, la metodología; el capítulo 4, los resultados; y el capítulo 5, las conclusiones.']],
+ apa:[['DlfApaTitulo','Título del trabajo: subtítulo del trabajo'],
+  ['','El primer párrafo presenta el tema y el problema que aborda el trabajo. Las citas en el texto siguen el formato autor-fecha (Apellido, 2021) o, si se nombra al autor en la oración, Apellido (2021) señala que…'],
+  ['DlfApaNivel2','Método'],['','Describí los participantes, los materiales y el procedimiento con el detalle suficiente para que el estudio pueda replicarse.'],
+  ['DlfApaNivel3','Participantes'],['','Participaron 40 estudiantes universitarios (M = 22,4 años; DE = 3,1).'],
+  ['DlfApaNivel2','Resultados'],['','Presentá los resultados principales sin interpretarlos todavía.'],
+  ['DlfApaTitulo','Referencias'],
+  ['DlfApaReferencia','Apellido, A. A. (2021). Título del libro en cursiva (2.ª ed.). Editorial.'],
+  ['DlfApaReferencia','Apellido, B. B., y Apellido, C. C. (2020). Título del artículo. Nombre de la Revista, 12(3), 45–67. https://doi.org/10.0000/xxxx']],
+ carta:[['DlfCartaFecha','Buenos Aires, '+HOY],['DlfCartaSaludo','Sr./Sra. Nombre Apellido'],['','Cargo — Empresa'],['','Presente'],
+  ['','De mi mayor consideración:'],
+  ['','Me dirijo a usted con el objeto de ________. Explicá en este párrafo el motivo principal de la nota de manera clara y breve.'],
+  ['','En un segundo párrafo podés agregar los detalles, antecedentes o la documentación que acompañás.'],
+  ['','Sin otro particular, lo saludo atentamente.'],['DlfCartaFirma','Nombre Apellido'],['','DNI 00.000.000 · Cargo']],
+ cv:[['DlfCvNombre','Nombre Apellido'],['DlfCvDatos','Buenos Aires · +54 9 11 0000-0000 · nombre@correo.com · linkedin.com/in/usuario'],
+  ['DlfCvSeccion','Perfil'],['','Dos o tres líneas que resuman tu experiencia, tus fortalezas y qué tipo de trabajo buscás.'],
+  ['DlfCvSeccion','Experiencia'],['DlfCvPuesto',`Cargo — Empresa (2022 – actualidad)`],['','Logro concreto o responsabilidad principal, con resultados medibles si es posible.'],
+  ['DlfCvPuesto','Cargo anterior — Empresa (2019 – 2022)'],['','Tareas y logros más relevantes para el puesto al que te postulás.'],
+  ['DlfCvSeccion','Estudios'],['DlfCvPuesto','Título — Institución (2014 – 2019)'],
+  ['DlfCvSeccion','Idiomas y herramientas'],['','Inglés avanzado · Herramienta 1 · Herramienta 2 · Herramienta 3']]
+};
+const isAux=b=>b.classList.contains('pb')||b.classList.contains('pfw');
+const blocks=()=>[...ed.children].filter(b=>!isAux(b));
+const coverEls=()=>{const a=[];for(const b of blocks()){if(b.tagName==='P'&&(b.dataset.pstyle||'').startsWith('DlfCov'))a.push(b);else break}return a};
+const ptext=b=>b.textContent.replace(/​/g,'');
+function coverPristine(){const c=coverEls();const t=S.covT;return !!t&&c.length===t.length&&c.every((b,i)=>ptext(b)===t[i])}
+function examplePristine(){const c=coverEls();const b=blocks().filter(x=>!c.includes(x));const t=S.exT;return !!t&&b.length===t.length&&b.every((x,i)=>ptext(x)===t[i])}
+function bodyEmpty(){return blocks().every(b=>b.tagName==='P'&&!b.classList.contains('lock')&&!ptext(b).trim()&&!b.querySelector('img'))}
+function mkP(st,t){const p=document.createElement('p');if(st)p.dataset.pstyle=st;if(t)p.textContent=t;else p.append(document.createElement('br'));return p}
+function setCover(on){
+ if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;
+ if(on){for(const d of COVSTY)addStyle(d[0],d[1],'',d[2],d[3]);
+  const k=COVERS[S.pkind||'']?S.pkind||'':'';const list=COVERS[k];const first=blocks()[0]||null;
+  const ps=list.map(([st,t])=>mkP(st,t));ps[ps.length-1].append(pgbr());
+  for(const p of ps){ed.insertBefore(p,first);applyP(p)}S.covT=list.map(x=>x[1]);
+  if(!blocks().some(b=>!(b.dataset.pstyle||'').startsWith('DlfCov')))ed.append(mkP('',''));
+  fillSelects()}
+ else if(!blocks().length){const p=mkP('','');ed.append(p);applyP(p)}
+ dirty();layout();sync();words();
+}
+function fillExample(kind){
+ const ex=EXAMPLES[kind];if(!ex)return;
+ clearFloats();const keep=coverEls();for(const b of [...ed.children])if(!keep.includes(b))b.remove();
+ for(const [st,t] of ex){const p=mkP(st&&S.st.byId[st]?st:'',t);ed.append(p);applyP(p)}
+ S.exT=ex.map(x=>x[1]);
+ words();
+ dirty();layout();sync();
+}
+$('#cvSeg').addEventListener('mousedown',e=>e.preventDefault());
+$('#cvSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const on=b.dataset.v==='1';if(on===!!coverEls().length)return;
+ setCover(on);msg(on?'Carátula agregada: editá los textos de ejemplo directamente en la hoja':'Carátula quitada','ok')});
+$('#cvEx').onclick=async()=>{if(!S)return;const k=S.pkind||'';if(!EXAMPLES[k]){msg('Elegí primero un preset con ejemplo (judicial, tesis, APA, guion, carta o CV)','err');return}
+ if(!bodyEmpty()&&!await ask('¿Reemplazar el contenido del documento por el ejemplo del preset? La carátula se mantiene.'))return;
+ fillExample(k);msg('Ejemplo cargado: reemplazá los textos por los tuyos','ok')};
 function renderSide(){
  if(!S||!V.panel)return;
  const p=selParas()[0];const cur=p?(p.dataset.pstyle||S.st.defP):S.st.defP;
@@ -1404,6 +1541,10 @@ function renderSide(){
  let curLbl='';for(const b of $('#sStyles').children){const on=b.dataset.v===cur;b.classList.toggle('on',on);if(on)curLbl=b.querySelector('b').textContent}
  $('#stStyle').textContent=curLbl;
  $('#stPreset').textContent=S.preset||'—';
+ {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);$('#stCov').textContent=on?'Sí':'—';
+  const k=S.pkind||'';const nm={judicial:'escrito judicial',tesis:'tesis',apa:'APA',guion:'guion de cine',carta:'nota',cv:'CV'}[k];
+  $('#cvNote').textContent=nm?`Agrega una portada editable antes de todo, con el ejemplo de ${nm}.`:'Agrega una portada editable antes de todo. Elegí un preset para tener su ejemplo.';
+  $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm}
  const c=curP();const e=p?eff(p.dataset.pstyle):eff();const af=p?+(p.dataset.after??(S.dir[p.dataset.i]||{}).after??e.p.after??0):+(e.p.after??0);
  for(const b of $('#sLine').children)b.classList.toggle('on',+b.dataset.v===c.line);
  for(const b of $('#sAfter').children)b.classList.toggle('on',+b.dataset.v===af);
