@@ -255,6 +255,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 #side .kv dd{margin:0;color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #side .inp{height:26px;width:100%;min-width:0;font:400 12.5px Inter,"Segoe UI",sans-serif;color:var(--txt);background:#181818;border:1px solid #2f2f2f;border-radius:3px;padding:0 8px}
 #side .inp:hover{border-color:#4b4b4b}#side .inp:focus{outline:none;border-color:#6b5a26;box-shadow:0 0 5px #6b5a26}
+#side .chkrow{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt);cursor:pointer;user-select:none}#side .chkrow input{accent-color:var(--acc);margin:0}
 #side .note{margin:0;color:var(--mut);font-size:11px;line-height:1.4}
 </style>
 <div id="mid"><div id="col">
@@ -266,11 +267,14 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 <div id="split" title="Arrastrá para cambiar el ancho del panel"></div>
 <aside id="side" aria-label="Panel">
   <section class="step" data-k="estilos"><h2 tabindex="0">Estilos<span class="st" id="stStyle">Normal</span></h2><div class="body"><div class="list" id="sStyles"></div></div></section>
-  <section class="step" data-k="presets"><h2 tabindex="0">Presets<span class="st" id="stPreset">—</span></h2><div class="body"><div class="list" id="sPresets"></div><button class="ghostbtn" id="pSave" title="Guardar la configuración actual como preset">+ Guardar actual como preset</button></div></section>
+  <section class="step" data-k="presets"><h2 tabindex="0">Presets<span class="st" id="stPreset">—</span></h2><div class="body"><div class="list" id="sPresets"></div>
+    <label class="chkrow"><input type="checkbox" id="pExChk"> Cargar texto de ejemplo al aplicar un preset</label>
+    <button class="ghostbtn" id="cvEx" title="Reemplaza el contenido por un ejemplo del preset para modificar">Cargar ejemplo del preset</button>
+    <button class="ghostbtn" id="pSave" title="Guardar la configuración actual como preset">+ Guardar actual como preset</button></div></section>
   <section class="step" data-k="caratula"><h2 tabindex="0">Carátula<span class="st" id="stCov">—</span></h2><div class="body">
     <div class="knobrow"><span>Carátula</span><div class="seg" id="cvSeg"><button data-v="0">No</button><button data-v="1">Sí, al inicio</button></div></div>
-    <p class="note" id="cvNote">Agrega una página de portada editable antes de todo, con un ejemplo según el preset.</p>
-    <button class="ghostbtn" id="cvEx" title="Reemplaza el contenido por un ejemplo del preset para modificar">Cargar ejemplo del preset</button>
+    <div class="knobrow" id="cvPgRow"><span>Páginas</span><div class="seg" id="cvPg"><button data-v="1">1</button><button data-v="2" title="Agrega una segunda página (dorso: dedicatoria, sinopsis, créditos…)">2</button></div></div>
+    <p class="note" id="cvNote">Portada editable en una sección aparte: no mueve el documento y la numeración empieza en 1 después de ella.</p>
   </div></section>
   <section class="step" data-k="parrafo"><h2 tabindex="0">Párrafo<span class="st" id="stPara">—</span></h2><div class="body">
     <div class="knobrow"><span>Interlineado</span><div class="seg" id="sLine"><button data-v="240">1,0</button><button data-v="276">1,15</button><button data-v="360">1,5</button><button data-v="480">2,0</button></div></div>
@@ -488,7 +492,7 @@ async function load(zip,name){
   for(const k of ['minor','major']){const f=t.getElementsByTagNameNS(A,k+'Font')[0];const l=f&&[...f.children].find(c=>c.localName==='latin');if(l&&l.getAttribute('typeface'))theme[k]=l.getAttribute('typeface')}}
  S={zip,name,docPath,docXml,src,stylesPath,theme,st:null,rpr:[],sig:[],dirty:false};
  S.st=loadStyles(stDoc);
- S.pkind=(Object.entries(PSTYLES).find(([k,v])=>S.st.byId[v.defs[0][0]])||[''])[0];
+ S.covAtLoad=false;S.pkind=(Object.entries(PSTYLES).find(([k,v])=>S.st.byId[v.defs[0][0]])||[''])[0];
  const body=kid(src.documentElement,'body');
  const sp=kid(body,'sectPr');const sz=kid(sp,'pgSz'),mg=kid(sp,'pgMar');
  S.pg={w:+(wa(sz,'w')||11906),h:+(wa(sz,'h')||16838),orient:wa(sz,'orient')||'portrait',header:+(wa(mg,'header')||708),footer:+(wa(mg,'footer')||708),top:+(wa(mg,'top')||1417),bottom:+(wa(mg,'bottom')||1417),left:+(wa(mg,'left')||1701),right:+(wa(mg,'right')||1701)};
@@ -510,7 +514,7 @@ async function load(zip,name){
   const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',svg:'image/svg+xml',webp:'image/webp',emf:'image/emf',wmf:'image/wmf'}[ext]||'application/octet-stream';
   S.media[r.getAttribute('Id')]=URL.createObjectURL(new Blob([await f.async('uint8array')],{type:mime}))}
  await loadFonts(zip,tgt('/fontTable'));
- fillSelects();render();
+ fillSelects();render();S.covAtLoad=coverEls().length>0;
  $('#sName').textContent=name;$('#sName2').textContent=name;words();msg('Abierto','ok');
  {const p0=ed.querySelector('p:not(.lock)');if(p0){const r=document.createRange();r.setStart(p0,0);r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);saved=r.cloneRange();sync()}}
 }
@@ -701,7 +705,7 @@ function viewInto(box,node,st){
     else if(n==='footnoteReference'||n==='endnoteReference'){flush();const x=document.createElement('sup');x.textContent=n[0]==='f'?++FN:roman(++EN);sp.append(x)}
     else if(n==='footnoteRef'||n==='endnoteRef'){t+=''}}
    flush();if(sp.childNodes.length)box.append(sp)}
-  else if(l==='hyperlink'){const a=document.createElement('span');a.className='hl';viewInto(a,c,st);box.append(a)}
+  else if(l==='hyperlink'){const a=document.createElement('span');a.className='hl';{const id=c.getAttributeNS(RNS,'id');const rel=id&&S.rels&&[...S.rels.getElementsByTagNameNS(PR,'Relationship')].find(x=>x.getAttribute('Id')===id);if(rel)a.dataset.href=rel.getAttribute('Target')}viewInto(a,c,st);box.append(a)}
   else if(l==='fldSimple'||l==='smartTag'||l==='customXml'||l==='ins'||l==='moveTo'||l==='dir'||l==='bdo')viewInto(box,c,st);
   else if(l==='sdt'){const sc=kid(c,'sdtContent');if(sc)viewInto(box,sc,st)}
  }}
@@ -794,7 +798,7 @@ function render(){
  $('#sInfo').textContent=locked?locked+' bloque(s) protegidos':'';$('#sInfo').hidden=!locked;
  layout();
 }
-let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:false,v:3};
+let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:false,pdfText:true,presetEx:false,v:3};
 try{const o=JSON.parse(localStorage.getItem('dlf-view')||'{}');if(!o.v){o.ui='1'}if(!o.v||o.v<3){o.spell=false;o.v=3}Object.assign(V,o)}catch(e){}
 const saveV=()=>{try{localStorage.setItem('dlf-view',JSON.stringify(V))}catch(e){}};
 let Z=1,UIZ=1;
@@ -847,20 +851,24 @@ function paginate(G){
  PAGES=Math.max(1,Math.floor(Math.max(0,bottom-1)/per)+1);
  ed.style.minHeight=(PAGES*per-GAP)+'px';
 }
-function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,i+1).replace(/\{total\}/gi,PAGES)}
+let COVN=0;
+function hfText(t,i){return String(t||'').replace(/\{p[aá]g\}/gi,i+1-COVN).replace(/\{total\}/gi,PAGES-COVN)}
+function calcCovN(G){COVN=0;const c=coverEls();if(!c.length)return;const nb=blocks().find(b=>!c.includes(b));if(!nb)return;const pr=page.getBoundingClientRect(),z=pr.width/(page.offsetWidth||1)||1,r=nb.getBoundingClientRect();
+ COVN=SIDE?Math.round((r.left-pr.left)/z/(G.PW+GAP)):Math.floor(((r.top-pr.top)/z+GAP/2)/(G.PH+GAP));COVN=Math.max(0,Math.min(PAGES-1,COVN))}
 function hfHtml(G,i,ml,mr){
- if(!S.hf||i===0&&coverEls().length)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
+ if(!S.hf||i<COVN)return '';const n=eff().r;const st=`left:${ml}px;right:${mr}px;font-family:${esc(fam(n.font))};font-size:10pt;`;let h='';
  if(S.hf.h.text)h+=`<div class="hf" style="${st}top:${G.HD}px;text-align:${S.hf.h.jc==='both'?'justify':S.hf.h.jc}">${esc(hfText(S.hf.h.text,i))}</div>`;
  if(S.hf.f.text)h+=`<div class="hf" style="${st}bottom:${G.FT}px;text-align:${S.hf.f.jc==='both'?'justify':S.hf.f.jc}">${esc(hfText(S.hf.f.text,i))}</div>`;
  return h}
 function drawSheets(G){
+ calcCovN(G);
  let h='';const mir=S.pg.mirror&&!SIDE;const sh=mir?G.ML-G.MR:0;
  for(let i=0;i<PAGES;i++){const even=mir&&i%2===1;const x=SIDE?i*(G.PW+GAP):(even?sh:0),y=SIDE?0:i*(G.PH+GAP);
   h+=`<div class="sh" style="left:${x}px;top:${y}px;width:${G.PW}px;height:${G.PH}px">${hfHtml(G,i,even?G.MR:G.ML,even?G.ML:G.MR)}</div>`}
  $('#sheets').innerHTML=h;
 }
 function layoutStack(G){
- for(const b of ed.children)b.style.breakBefore='';
+ for(const b of ed.children)b.style.breakBefore='';for(const x of ed.querySelectorAll('.pgbr'))x.style.breakAfter='';
  const es=ed.style;es.position='relative';es.left=es.top=es.height='';es.columnWidth=es.columnGap=es.columnFill=es.columnCount='';es.display='flow-root';
  es.width=G.PW+'px';es.padding=`${G.MT}px ${G.MR}px ${G.MB}px ${G.ML}px`;
  paginate(G);
@@ -869,7 +877,9 @@ function layoutStack(G){
  drawSheets(G);
 }
 function layoutSide(G){
- clearFloats();for(const b of ed.children)b.style.breakBefore=b.dataset.pbb==='1'?'column':'';const es=ed.style,cg=G.MR+GAP+G.ML;
+ clearFloats();{let prev=false,first=true;for(const b of ed.children){b.style.breakBefore=!first&&(b.dataset.pbb==='1'||prev)?'column':'';if(!b.classList.contains('ghost')){prev=b.dataset.sect==='1';first=false}}}
+ for(const x of ed.querySelectorAll('.pgbr')){x.style.height='0px';x.style.breakAfter='column'}
+ const es=ed.style,cg=G.MR+GAP+G.ML;
  es.display='block';es.position='absolute';es.left=G.ML+'px';es.top=G.MT+'px';es.padding='0';es.minHeight='0';es.height=G.TH+'px';
  es.columnCount='';es.columnWidth=G.TW+'px';es.columnGap=cg+'px';es.columnFill='auto';es.width=G.TW+'px';
  let n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
@@ -997,16 +1007,17 @@ async function save(){
  let sect=kid(body,'sectPr');if(!sect){sect=out.createElementNS(W,'w:sectPr');body.append(sect)}
  const blocks=[...ed.children].filter(b=>!isPB(b));const count={},last={};
  blocks.forEach((b,k)=>{const i=b.dataset.i;if(i!==undefined){count[i]=(count[i]||0)+1;last[i]=k}});
- const used=new Set();let kept=0,re=0;
+ const used=new Set(),covEnds=[];let kept=0,re=0;
  blocks.forEach((b,k)=>{
   const i=b.dataset.i;const src=i!==undefined?orig[+i]:null;
   if(b.classList.contains('lock')||b.classList.contains('ghost')||b.tagName!=='P'&&i!==undefined){if(src&&!used.has(i)){body.insertBefore(src,sect);used.add(i);kept++}return}
-  if(src&&count[i]===1&&S.sig[i]!==undefined&&sig(b)===S.sig[i]){body.insertBefore(src,sect);used.add(i);kept++;return}
+  if(src&&count[i]===1&&S.sig[i]!==undefined&&sig(b)===S.sig[i]){body.insertBefore(src,sect);used.add(i);kept++;if(b.dataset.sect==='1'&&(b.dataset.pstyle||'').startsWith('DlfCov')&&JSON.stringify(S.pg)!==S.pg0)covEnds.push(src);return}
   const np=out.createElementNS(W,'w:p');
   const pPr=src&&kid(src,'pPr')?kid(src,'pPr').cloneNode(true):out.createElementNS(W,'w:pPr');
   writePPr(b,pPr,out,last[i]===k);
+  if((b.dataset.pstyle||'').startsWith('DlfCov')&&b.dataset.sect!=='1')drop(pPr,'sectPr');
   b._markR=src?kid(kid(src,'pPr'),'rPr'):null;
-  if(pPr.children.length)np.append(pPr);
+  if(pPr.children.length||b.dataset.sect==='1')np.append(pPr);if(b.dataset.sect==='1'&&(b.dataset.pstyle||'').startsWith('DlfCov'))covEnds.push(np);
   buildRuns(b,np,out);
   body.insertBefore(np,sect);re++});
  // página
@@ -1016,7 +1027,14 @@ async function save(){
   const had=!!kid(sect,'pgMar');const mg=child(sect,'pgMar',ORD.sectPr);for(const k of ['top','right','bottom','left'])setW(mg,k,g[k]);
   if(!had){setW(mg,'header',708);setW(mg,'footer',708);setW(mg,'gutter',0)}}
  await applyHF(out,sect);
- {const tp=kid(sect,'titlePg'),want=coverEls().length>0;if(want&&!tp){child(sect,'titlePg',ORD.sectPr);S.tpAdded=true}else if(!want&&tp&&S.tpAdded){tp.remove();S.tpAdded=false}}
+ // carátula: sección propia (salto de sección + página siguiente) y el cuerpo numera desde 1
+  {const want=coverEls().length>0;const pn=kid(sect,'pgNumType');
+  if(want){const x=child(sect,'pgNumType',ORD.sectPr);setW(x,'start',1)}
+  else if(pn&&(S.covAtLoad||S.pgnAdded)&&wa(pn,'start')==='1'){pn.removeAttributeNS(W,'start');if(!pn.attributes.length)pn.remove()}
+  S.pgnAdded=want;
+  for(const np of covEnds){const pPr=kid(np,'pPr')||np.insertBefore(out.createElementNS(W,'w:pPr'),np.firstChild);
+   const cs=sect.cloneNode(true);for(const c of [...cs.children])if(['headerReference','footerReference','titlePg','pgNumType','type'].includes(c.localName))c.remove();
+   const old=child(pPr,'sectPr',ORD.pPr);old.replaceWith(cs)}}
  {let xs=ser(out);const ot=S.docXml.match(/<w:document\b[^>]*>/),nt=xs.match(/<w:document\b[^>]*>/);if(ot&&nt)xs=xs.replace(nt[0],ot[0]);
   const od=S.docXml.match(/^<\?xml[^>]*\?>\s*/);if(od)xs=xs.replace(/^<\?xml[^>]*\?>\s*/,od[0]);
   S.zip.file(S.docPath,xs,{createFolders:false})}
@@ -1275,12 +1293,71 @@ for(const b of document.querySelectorAll('#mb>button')){
 }
 dd.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 dd.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.parentElement.querySelector('button');if(b)b.click()}});
-dd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;let v=b.dataset.v;if(v==='n'){const inp=b.parentElement.querySelector('input');v=String(Math.max(1,Math.min(PAGES,+inp.value||1)))}closeMenu();act(b.dataset.a,v)});
+dd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
+ if(b.dataset.a==='pdftext'){V.pdfText=b.dataset.v==='1';saveV();for(const x of dd.querySelectorAll('[data-a=pdftext]'))x.classList.toggle('on',x===b);return}let v=b.dataset.v;if(v==='n'){const inp=b.parentElement.querySelector('input');v=String(Math.max(1,Math.min(PAGES,+inp.value||1)))}closeMenu();act(b.dataset.a,v)});
 document.addEventListener('mousedown',e=>{if(!dd.contains(e.target)&&!e.target.closest('#mb'))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 for(const b of document.querySelectorAll('[data-act]')){b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>act(b.dataset.act))}
-function placeRuler(){const R=$('#ruler');if($('#rstrip').hidden)return;const pr=zoomer.getBoundingClientRect(),sr=$('#rstrip').getBoundingClientRect();R.style.left=(pr.left-sr.left)+'px'}
-ws.addEventListener('scroll',placeRuler);
+/* la regla sigue a la página donde está el cursor (o la visible) */
+function caretRect(){const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return null;const r=s.getRangeAt(0).cloneRange();r.collapse(true);
+ let rc=r.getClientRects()[0];if(!rc||!rc.height){const n=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;rc=n&&n.getBoundingClientRect()}return rc&&rc.height?rc:null}
+function caretPage(){const rc=caretRect();if(!rc||!S)return null;const G=geo(),zr=zoomer.getBoundingClientRect();
+ const p=SIDE?Math.floor((rc.left-zr.left)/((G.PW+GAP)*Z)):Math.floor((rc.top-zr.top)/((G.PH+GAP)*Z));return Math.max(0,Math.min(PAGES-1,p))}
+function rulerPage(){if(V.view!=='print')return 0;const cp=caretPage();if(cp==null)return currentPage();
+ // si el cursor quedó fuera de la vista, la regla acompaña a la página visible
+ const G=geo(),zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();
+ if(SIDE){const l=zr.left+cp*(G.PW+GAP)*Z;if(l+G.PW*Z<wr.left||l>wr.right)return currentPage()}
+ else{const t=zr.top+cp*(G.PH+GAP)*Z;if(t+G.PH*Z<wr.top||t>wr.bottom)return currentPage()}
+ return cp}
+function placeRuler(){const R=$('#ruler');if($('#rstrip').hidden||!S)return;const G=geo(),p=rulerPage();
+ const swap=V.view==='print'&&!SIDE&&S.pg.mirror&&p%2===1;if(swap!==RSWAP){RSWAP=swap;ruler(Z);return}
+ const pr=zoomer.getBoundingClientRect(),sr=$('#rstrip').getBoundingClientRect();
+ const dx=SIDE?p*(G.PW+GAP)*Z:(swap?Math.max(0,G.ML-G.MR)*Z:0);R.style.left=(pr.left-sr.left+dx)+'px';
+ const VR=$('#vruler');if(!VR.hidden){VR.style.top=(SIDE?0:p*(G.PH+GAP)*Z)+'px';VR.style.left=`calc(${swap?Math.max(0,G.ML-G.MR)*Z:0}px - 21px * var(--uiz,1))`}}
+ws.addEventListener('scroll',()=>{if(!placeRuler.q){placeRuler.q=1;requestAnimationFrame(()=>{placeRuler.q=0;placeRuler()})}});
+document.addEventListener('selectionchange',()=>{if(!S||!inEd())return;if(!placeRuler.q){placeRuler.q=1;requestAnimationFrame(()=>{placeRuler.q=0;keepCaret();placeRuler()})}});
+/* navegación lado a lado */
+const stepX=()=>(geo().PW+GAP)*Z;
+function leftPage(){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();return Math.max(0,Math.min(PAGES-1,Math.round((wr.left+16-zr.left)/stepX())))}
+function scrollToPage(p,smooth){const zr=zoomer.getBoundingClientRect(),wr=ws.getBoundingClientRect();const x=ws.scrollLeft+(zr.left+p*stepX()-wr.left)-16;ws.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}
+function keepCaret(){if(!SIDE||V.view!=='print')return;const rc=caretRect();if(!rc)return;const wr=ws.getBoundingClientRect();
+ if(rc.left>=wr.left+4&&rc.right<=wr.right-4)return;const p=caretPage();if(p==null)return;
+ const vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));scrollToPage(rc.left<wr.left?Math.max(0,p-vis+1):p)}
+function caretAt(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;const r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true);return r}return null}
+function setCaret(r){if(!r||!ed.contains(r.startContainer))return false;ed.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);saved=r.cloneRange();return true}
+function rangeRect(r){const rc=r.getClientRects()[0]||(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement).getBoundingClientRect();return rc}
+// flechas arriba/abajo en modo lado a lado: el cursor baja línea por línea y pasa a la página siguiente (el navegador no lo hace bien entre columnas)
+let GX=null,GXR=null;
+function arrowAcross(e){
+ const rc=caretRect();if(!rc)return;const G=geo();let p=caretPage();if(p==null)return;e.preventDefault();
+ const down=e.key==='ArrowDown';const s=getSelection();const cur=s.rangeCount?s.getRangeAt(0):null;
+ if(!(GXR&&cur&&GXR.startContainer===cur.startContainer&&GXR.startOffset===cur.startOffset))GX=null;
+ const zr=zoomer.getBoundingClientRect();const colL=zr.left+(p*(G.PW+GAP)+G.ML)*Z;if(GX==null)GX=rc.left-colL;
+ const tryIn=(pg,from,to,step)=>{const z=zoomer.getBoundingClientRect();const x=z.left+(pg*(G.PW+GAP)+G.ML)*Z+Math.max(1,GX);
+  for(let y=from(z);step>0?y<=to(z):y>=to(z);y+=step){const r=caretAt(x,y);if(!r||!ed.contains(r.startContainer))continue;const rr=rangeRect(r);if(!rr||!rr.height)continue;
+   const rp=Math.floor((rr.left-z.left)/stepX());if(rp!==pg)continue;
+   if(pg===p&&(down?rr.top<=rc.top+2:rr.top>=rc.top-2))continue;return r}return null};
+ const T=z=>z.top+G.MT*Z,B=z=>z.top+(G.MT+G.TH)*Z;
+ let r=down?tryIn(p,()=>rc.bottom+2,B,4):tryIn(p,()=>rc.top-2,T,-4);
+ if(!r){const t=p+(down?1:-1);if(t<0||t>=PAGES)return;
+  const wr=ws.getBoundingClientRect(),l=zr.left+t*stepX();if(l<wr.left||l+G.PW*Z>wr.right){const vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));scrollToPage(down?Math.max(0,t-vis+1):t)}
+  r=down?tryIn(t,z=>T(z)+2,B,4):tryIn(t,z=>B(z)-2,T,-4)}
+ if(r&&setCaret(r)){GXR=r.cloneRange();keepCaret();placeRuler()}}
+function pageJump(d){
+ const G=geo(),vis=Math.max(1,Math.floor((ws.clientWidth+GAP*Z)/stepX()));const t=Math.max(0,Math.min(PAGES-1,(d>1||d<-1)?(d>0?PAGES-1:0):leftPage()+d*vis));
+ scrollToPage(t);const z=zoomer.getBoundingClientRect();let r=null;
+ // primer lugar con texto de esa página (de arriba hacia abajo)
+ for(let y=z.top+(G.MT+2)*Z;y<z.top+(G.MT+G.TH)*Z&&!r;y+=6)for(const dx of [2,G.TW*.3,G.TW*.6]){const c=caretAt(z.left+(t*(G.PW+GAP)+G.ML+dx)*Z,y);if(!c||!ed.contains(c.startContainer))continue;const rr=rangeRect(c);if(rr&&rr.height&&Math.floor((rr.left-z.left)/stepX())===t){r=c;break}}
+ if(r){setCaret(r);GXR=null}else{const s=getSelection();if(s.rangeCount&&inEd())s.removeAllRanges()}placeRuler()}
+document.addEventListener('keydown',e=>{if(!S||!SIDE||V.view!=='print'||e.altKey)return;
+ const a=document.activeElement;if(!(inEd()||a===document.body||a===ed))return;
+ if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();pageJump(e.key==='PageDown'?1:-1)}
+ else if(inEd()&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowDown'||e.key==='ArrowUp'))arrowAcross(e)
+ else if(!inEd()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scrollToPage(Math.max(0,Math.min(PAGES-1,leftPage()+(e.key==='ArrowRight'?1:-1))),true)}
+ else if(!inEd()&&(e.key==='Home'||e.key==='End')){e.preventDefault();pageJump(e.key==='End'?2:-2)}});
+ws.addEventListener('wheel',e=>{if(!S||!SIDE||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ // con la rueda se pasa de página hacia los costados (si la hoja entra entera en alto)
+ if(ws.scrollHeight>ws.clientHeight+4){const atB=ws.scrollTop+ws.clientHeight>=ws.scrollHeight-2,atT=ws.scrollTop<=1;if(e.deltaY>0&&!atB||e.deltaY<0&&!atT)return}e.preventDefault();ws.scrollLeft+=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?ws.clientWidth:1.6)},{passive:false});
 function vruler(z){
  const g=S.pg,px=t=>t/15*z,VR=$('#vruler');const H=px(g.h);VR.style.height=H+'px';
  let h=`<div class="rm" style="top:0;height:${px(g.top)}px"></div><div class="rm" style="bottom:0;height:${px(g.bottom)}px"></div>`;
@@ -1288,8 +1365,9 @@ function vruler(z){
  for(let c=-Math.floor(y0/cmPx*2)/2;y0+c*cmPx<=H;c+=0.5){const y=y0+c*cmPx;if(y<0)continue;const whole=Number.isInteger(c);h+=`<div class="tk" style="top:${y}px;width:${whole?5:3}px"></div>`;if(whole&&c>0&&c%2===0)h+=`<span class="n" style="top:${y}px">${c}</span>`}
  VR.innerHTML=h;
 }
+let RSWAP=false;
 function ruler(z){
- const R=$('#ruler');if(!S)return;const g=S.pg,px=t=>t/15*z;const w=px(g.w);
+ const R=$('#ruler');if(!S)return;const g0=S.pg,g=RSWAP?{...g0,left:g0.right,right:g0.left}:g0,px=t=>t/15*z;const w=px(g.w);R.dataset.sw=RSWAP?1:'';
  R.style.width=w+'px';let h=`<div class="rm" style="left:0;width:${px(g.left)}px"></div><div class="rm" style="right:0;width:${px(g.right)}px"></div>`;
  const cmPx=px(TW_CM),x0=px(g.left);
  for(let c=-Math.floor(x0/cmPx*2)/2;x0+c*cmPx<=w;c+=0.5){const x=x0+c*cmPx;if(x<0)continue;const whole=Number.isInteger(c);h+=`<div class="tk" style="left:${x}px;height:${whole?5:3}px"></div>`;if(whole&&c>0)h+=`<span class="n" style="left:${x}px">${c}</span>`}
@@ -1405,7 +1483,7 @@ function renderPresets(){
 }
 async function applyPreset(k){
  const p=k[0]==='b'?BUILTIN[+k.slice(1)]:USERP[+k.slice(1)];if(!p||!S)return;
- if(!await ask(`¿Aplicar “${p.n}”? Cambia la hoja, los márgenes y la fuente base de todo el documento.`))return;
+ if(!await ask(`¿Aplicar “${p.n}”? Cambia la hoja, los márgenes y la fuente base de todo el documento.`+(V.presetEx&&EXAMPLES[p.user?'':(p.st||'')]&&!bodyEmpty()&&!examplePristine()?' Además reemplaza el texto por el ejemplo del preset (la carátula se mantiene).':'')))return;
  const g=S.pg,m=mOf(p);[g.w,g.h]=g.w>g.h?[Math.max(...p.pg),Math.min(...p.pg)]:[Math.min(...p.pg),Math.max(...p.pg)];
  g.top=m.t;g.bottom=m.b;g.left=m.l;g.right=m.r;g.mirror=!!p.mirror;
  setNormal({first:0,jc:'left',after:0,...p});S.preset=p.n;
@@ -1413,8 +1491,9 @@ async function applyPreset(k){
  else if(S.hf&&S.hf.fromPreset){S.hf.h={text:'',jc:'center'};S.hf.f={text:'',jc:'center'};S.hf.dirty=true;S.hf.fromPreset=false}
  const prevKind=S.pkind;S.pkind=p.user?'':(p.st||'');
  if(!p.user)setPresetStyles(p.st||'');
- if(EXAMPLES[S.pkind]&&(bodyEmpty()||examplePristine())){const hadCov=coverEls().length>0,pc=coverPristine();fillExample(S.pkind);if(!hadCov||pc)setCover(true)}
- else if(coverEls().length&&coverPristine()&&prevKind!==S.pkind)setCover(true);
+ if(V.presetEx&&EXAMPLES[S.pkind])fillExample(S.pkind);
+ else if(examplePristine()&&prevKind!==S.pkind){if(EXAMPLES[S.pkind])fillExample(S.pkind);else{clearFloats();const c=coverEls();for(const b of blocks())if(!c.includes(b))b.remove();const q=mkP('','');ed.append(q);applyP(q);S.exT=null}}
+ if(coverEls().length&&coverPristine()&&prevKind!==S.pkind)setCover(true,coverPages());
  restore();layout();dirty();sync();msg('Preset aplicado: '+p.n+(p.st==='guion'?' · usá Tab para cambiar de elemento':p.st?' · sus estilos están en la lista de Estilos':''),'ok');
 }
 $('#sPresets').addEventListener('mousedown',e=>e.preventDefault());
@@ -1435,7 +1514,8 @@ const COVSTY=[
  ['DlfCovPie','Carátula · pie','<w:spacing w:before="2160" w:after="80" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>',''],
  ['DlfCovTituloGuion','Carátula · título del guion','<w:spacing w:before="4320" w:after="480" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="center"/>','<w:caps/><w:u w:val="single"/>'],
  ['DlfCovContactoIni','Carátula · contacto (1ª línea)','<w:spacing w:before="5040" w:after="0" w:line="240" w:lineRule="auto"/>'+CI+'<w:jc w:val="left"/>',''],
- ['DlfCovContacto','Carátula · contacto',CL+CI+'<w:jc w:val="left"/>','']];
+ ['DlfCovContacto','Carátula · contacto',CL+CI+'<w:jc w:val="left"/>',''],
+ ['DlfCovTexto','Carátula · texto','<w:spacing w:before="0" w:after="160" w:line="276" w:lineRule="auto"/>'+CI+'<w:jc w:val="both"/>','']];
 const YR=new Date().getFullYear();
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const HOY=(d=>`${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`)(new Date());
@@ -1452,6 +1532,15 @@ const COVERS={
   ['DlfCovContactoIni','Nombre Apellido'],['DlfCovContacto','+54 9 11 0000-0000'],['DlfCovContacto','nombre@correo.com'],['DlfCovContacto',`Registro DNDA N° ______ (${YR})`]],
  carta:[['DlfCovTitulo','Nota'],['DlfCovSubtitulo','Asunto: motivo de la nota'],['DlfCovDato','Para: Nombre Apellido — Cargo, Empresa'],['DlfCovDato','De: Nombre Apellido'],['DlfCovPie','Buenos Aires, '+HOY]],
  cv:[['DlfCovTitulo','Nombre Apellido'],['DlfCovSubtitulo','Profesión u orientación'],['DlfCovDato','Buenos Aires, Argentina'],['DlfCovDato','+54 9 11 0000-0000 · nombre@correo.com'],['DlfCovDato','linkedin.com/in/usuario']]
+};
+const COVERS2={
+ '':[['DlfCovTitulo','Segunda página'],['DlfCovTexto','Usá esta página para el dorso de la portada: dedicatoria, créditos, aviso legal o datos de edición.']],
+ judicial:[['DlfCovTitulo','Índice'],['DlfCovTexto','I. Objeto'],['DlfCovTexto','II. Hechos'],['DlfCovTexto','III. Derecho'],['DlfCovTexto','IV. Prueba'],['DlfCovTexto','V. Petitorio']],
+ tesis:[['DlfCovTitulo','Dedicatoria'],['DlfCovDato','A mi familia, por su apoyo incondicional.'],['DlfCovTitulo','Agradecimientos'],['DlfCovTexto','Agradezco a mi director/a de tesis por su guía y paciencia, y a todas las personas que colaboraron con este trabajo.']],
+ apa:[['DlfCovTitulo','Resumen'],['DlfCovTexto','Resumen del trabajo en un solo párrafo de 150 a 250 palabras: problema, método, resultados principales y conclusiones.'],['DlfCovTexto','Palabras clave: palabra uno, palabra dos, palabra tres']],
+ guion:[['DlfCovTituloGuion','Sinopsis'],['DlfCovTexto','Una noche en una azotea de Buenos Aires, Lucía y Tomás deciden guardar un secreto que va a cambiar sus vidas. (Escribí acá la sinopsis o el logline de la película.)']],
+ carta:[['DlfCovTitulo','Documentación adjunta'],['DlfCovTexto','1. Documento uno'],['DlfCovTexto','2. Documento dos']],
+ cv:[['DlfCovTitulo','Carta de presentación'],['DlfCovTexto','Breve presentación personal: por qué te interesa el puesto y qué podés aportar.']]
 };
 const EXAMPLES={
  guion:[['DlfGuionEscena','EXT. AZOTEA DE UN EDIFICIO – NOCHE'],
@@ -1507,17 +1596,26 @@ function coverPristine(){const c=coverEls();const t=S.covT;return !!t&&c.length=
 function examplePristine(){const c=coverEls();const b=blocks().filter(x=>!c.includes(x));const t=S.exT;return !!t&&b.length===t.length&&b.every((x,i)=>ptext(x)===t[i])}
 function bodyEmpty(){return blocks().every(b=>b.tagName==='P'&&!b.classList.contains('lock')&&!ptext(b).trim()&&!b.querySelector('img'))}
 function mkP(st,t){const p=document.createElement('p');if(st)p.dataset.pstyle=st;if(t)p.textContent=t;else p.append(document.createElement('br'));return p}
-function setCover(on){
+const coverPages=()=>{const c=coverEls();return c.length?1+c.filter(b=>b.querySelector('.pgbr')).length:0};
+function setCover(on,pages=1){
  if(!S)return;clearFloats();for(const b of coverEls())b.remove();S.covT=null;
  if(on){for(const d of COVSTY)addStyle(d[0],d[1],'',d[2],d[3]);
-  const k=COVERS[S.pkind||'']?S.pkind||'':'';const list=COVERS[k];const first=blocks()[0]||null;
-  const ps=list.map(([st,t])=>mkP(st,t));ps[ps.length-1].append(pgbr());
+  const k=COVERS[S.pkind||'']?S.pkind||'':'';const list=[...COVERS[k]];const ps=list.map(([st,t])=>mkP(st,t));
+  if(pages>1){const l2=COVERS2[k]||COVERS2[''];ps[ps.length-1].append(pgbr());for(const [st,t] of l2){ps.push(mkP(st,t));list.push([st,t])}}
+  ps[ps.length-1].dataset.sect='1';const first=blocks()[0]||null;
   for(const p of ps){ed.insertBefore(p,first);applyP(p)}S.covT=list.map(x=>x[1]);
-  if(!blocks().some(b=>!(b.dataset.pstyle||'').startsWith('DlfCov')))ed.append(mkP('',''));
+  if(!blocks().some(b=>!(b.dataset.pstyle||'').startsWith('DlfCov'))){const q=mkP('','');ed.append(q);applyP(q)}
   fillSelects()}
  else if(!blocks().length){const p=mkP('','');ed.append(p);applyP(p)}
  dirty();layout();sync();words();
 }
+function setCoverPages(n){const c=coverEls();if(!c.length||n===coverPages())return;clearFloats();
+ if(coverPristine()){setCover(true,n);return}
+ const end=c[c.length-1];
+ if(n===2){delete end.dataset.sect;end.append(pgbr());const k=COVERS2[S.pkind||'']?S.pkind||'':'';let ref=end.nextSibling;let last=null;
+  for(const [st,t] of COVERS2[k]){last=mkP(st,t);ed.insertBefore(last,ref);applyP(last)}last.dataset.sect='1'}
+ else{const bi=c.findIndex(b=>b.querySelector('.pgbr'));for(const b of c.slice(bi+1))b.remove();const b0=c[bi];for(const x of b0.querySelectorAll('.pgbr'))x.remove();b0.dataset.sect='1'}
+ S.covT=null;dirty();layout();sync();words()}
 function fillExample(kind){
  const ex=EXAMPLES[kind];if(!ex)return;
  clearFloats();const keep=coverEls();for(const b of [...ed.children])if(!keep.includes(b))b.remove();
@@ -1527,6 +1625,9 @@ function fillExample(kind){
  dirty();layout();sync();
 }
 $('#cvSeg').addEventListener('mousedown',e=>e.preventDefault());
+$('#cvPg').addEventListener('mousedown',e=>e.preventDefault());
+$('#cvPg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)setCoverPages(+b.dataset.v)});
+$('#pExChk').checked=!!V.presetEx;$('#pExChk').addEventListener('change',e=>{V.presetEx=e.target.checked;saveV()});
 $('#cvSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const on=b.dataset.v==='1';if(on===!!coverEls().length)return;
  setCover(on);msg(on?'Carátula agregada: editá los textos de ejemplo directamente en la hoja':'Carátula quitada','ok')});
 $('#cvEx').onclick=async()=>{if(!S)return;const k=S.pkind||'';if(!EXAMPLES[k]){msg('Elegí primero un preset con ejemplo (judicial, tesis, APA, guion, carta o CV)','err');return}
@@ -1543,8 +1644,9 @@ function renderSide(){
  $('#stPreset').textContent=S.preset||'—';
  {const on=coverEls().length>0;for(const b of $('#cvSeg').children)b.classList.toggle('on',(b.dataset.v==='1')===on);$('#stCov').textContent=on?'Sí':'—';
   const k=S.pkind||'';const nm={judicial:'escrito judicial',tesis:'tesis',apa:'APA',guion:'guion de cine',carta:'nota',cv:'CV'}[k];
-  $('#cvNote').textContent=nm?`Agrega una portada editable antes de todo, con el ejemplo de ${nm}.`:'Agrega una portada editable antes de todo. Elegí un preset para tener su ejemplo.';
-  $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm}
+  const np=coverPages();$('#cvPgRow').hidden=!on;for(const b of $('#cvPg').children)b.classList.toggle('on',+b.dataset.v===np);
+  $('#cvNote').textContent=(on&&COVN>np?`Ojo: la carátula ocupa ${COVN} páginas, se pasó de largo. `:'')+(on?'Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula.':'Portada editable en una sección aparte')+(nm?` · ejemplo de ${nm}.`:'.');
+  $('#cvEx').hidden=!EXAMPLES[k];if(nm)$('#cvEx').textContent='Cargar ejemplo de '+nm+' ahora'}
  const c=curP();const e=p?eff(p.dataset.pstyle):eff();const af=p?+(p.dataset.after??(S.dir[p.dataset.i]||{}).after??e.p.after??0):+(e.p.after??0);
  for(const b of $('#sLine').children)b.classList.toggle('on',+b.dataset.v===c.line);
  for(const b of $('#sAfter').children)b.classList.toggle('on',+b.dataset.v===af);
@@ -1632,12 +1734,35 @@ function currentPage(){if(!S)return 0;const G=geo(),zr=zoomer.getBoundingClientR
  if(SIDE){const x=wr.left+wr.width/2-zr.left;return Math.max(0,Math.min(PAGES-1,Math.floor(x/((G.PW+GAP)*Z))))}
  const y=wr.top+wr.height/2-zr.top;return Math.max(0,Math.min(PAGES-1,Math.floor(y/((G.PH+GAP)*Z))))}
 $('#bPdf').addEventListener('mousedown',e=>e.preventDefault());$('#bJpg').addEventListener('mousedown',e=>e.preventDefault());
-$('#bPdf').onclick=e=>{if(openM==='x'){closeMenu();return}const c=currentPage()+1;openDD(e.currentTarget,`<button class="it" data-a="xpdf" data-v="all">PDF · todas las páginas<kbd>${PAGES}</kbd></button><button class="it" data-a="xpdf" data-v="${c}">PDF · página actual<kbd>${c}</kbd></button><hr><div class="row">Solo la página <input type="number" min="1" max="${PAGES}" value="${c}"> <button data-a="xpdf" data-v="n">PDF</button></div>`)};
+$('#bPdf').onclick=e=>{if(openM==='x'){closeMenu();return}const c=currentPage()+1;openDD(e.currentTarget,`<button class="it" data-a="xpdf" data-v="all">PDF · todas las páginas<kbd>${PAGES}</kbd></button><button class="it" data-a="xpdf" data-v="${c}">PDF · página actual<kbd>${c}</kbd></button><hr><div class="row">Solo la página <input type="number" min="1" max="${PAGES}" value="${c}"> <button data-a="xpdf" data-v="n">PDF</button></div><hr><button class="it chk${V.pdfText!==false?' on':''}" data-a="pdftext" data-v="1" title="Como el PDF de Word: el texto se puede seleccionar, copiar y buscar">Texto seleccionable</button><button class="it chk${V.pdfText===false?' on':''}" data-a="pdftext" data-v="0" title="Cada página es solo una imagen: no se puede copiar el texto">Solo imagen (no seleccionable)</button>`)};
 $('#bJpg').onclick=e=>{if(openM==='x'){closeMenu();return}const c=currentPage()+1;openDD(e.currentTarget,`<button class="it" data-a="xjpg" data-v="${c}">JPG · página actual<kbd>${c}</kbd></button><button class="it" data-a="xjpg" data-v="all">JPG · todas las páginas (.zip)<kbd>${PAGES}</kbd></button><hr><div class="row">Solo la página <input type="number" min="1" max="${PAGES}" value="${c}"> <button data-a="xjpg" data-v="n">JPG</button></div>`)};
 function overlay(t){const o=document.createElement('div');o.id='ov';o.innerHTML='<div><span></span><b><i></i></b></div>';o.querySelector('span').textContent=t;document.body.append(o);
  return {set:(t,f)=>{o.querySelector('span').textContent=t;if(f!=null)o.querySelector('i').style.width=Math.round(f*100)+'%'},close:()=>o.remove()}}
 function loadScript(src,test){return new Promise((res,rej)=>{if(test())return res();const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('No se pudo cargar la librería de PDF (sin internet)'));document.head.append(s)})}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+/* capa de texto del PDF: texto real (invisible) encima de la imagen de cada página, como un PDF de Word: se puede seleccionar, copiar y buscar */
+const WINANSI=new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']);
+const pdfSafe=t=>t.replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u2010\u2011]/g,'-').replace(/./gu,c=>c.charCodeAt(0)<256||WINANSI.has(c)?c:'?');
+function olvl(id){let st=id&&S.st.byId[id];for(let k=0;k<12&&st;k++){const pp=kid(st,'pPr');const o=pp&&kid(pp,'outlineLvl');if(o)return +wa(o,'val');const b=kid(st,'basedOn');st=b?S.st.byId[wa(b,'val')]:null}return null}
+function pdfLayer(G,per,list){
+ const pr=page.getBoundingClientRect(),want=new Set(list),xo=i=>(S.pg.mirror&&i%2===1)?Math.max(0,G.ML-G.MR):0;
+ const loc=rc=>{const x=(rc.left-pr.left)/Z,y=(rc.top-pr.top)/Z,i=Math.floor((y+GAP/2)/per);return {i,x:x-xo(i),y:y-i*per,w:rc.width/Z,h:rc.height/Z}};
+ const segs=[];let cur=null;const flush=()=>{if(cur&&cur.t.trim())segs.push(cur);cur=null};
+ const tw=document.createTreeWalker(page,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.trim()&&!n.parentElement.closest('.pb,.pfw,#vruler')?1:3});
+ const rg=document.createRange();
+ for(let n;(n=tw.nextNode());){const fs=parseFloat(getComputedStyle(n.parentElement).fontSize)||16;
+  for(const m of n.data.matchAll(/[^\s\u200b]+/g)){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);
+   const rcs=[...rg.getClientRects()].filter(r=>r.width>0);if(!rcs.length)continue;const a=loc(rcs[0]),z=loc(rcs[rcs.length-1]);
+   if(!want.has(a.i))continue;const bot=a.y+a.h;
+   if(cur&&cur.i===a.i&&Math.abs(cur.b-bot)<fs*.35&&a.x-cur.x2>-2&&a.x-cur.x2<fs*2){cur.t+=(a.x-cur.x2>fs*.08?' ':'')+m[0];cur.x2=z.x+z.w}
+   else{flush();cur={i:a.i,x:a.x,x2:z.x+z.w,b:bot,fs,t:m[0]}}}}
+ flush();
+ const heads=[];for(const b of ed.children){if(b.tagName!=='P'||!b.textContent.trim())continue;const l=olvl(b.dataset.pstyle);if(l==null||l>8)continue;
+  const r=b.getClientRects()[0];if(!r)continue;const a=loc(r);if(want.has(a.i))heads.push({l,t:b.textContent.replace(/\s+/g,' ').trim(),i:a.i,y:a.y})}
+ const links=[];for(const el of page.querySelectorAll('a[href],.hl[data-href]')){const u=el.getAttribute('href')||el.dataset.href;if(!/^(https?:|mailto:)/i.test(u))continue;for(const r of el.getClientRects()){const a=loc(r);if(want.has(a.i))links.push({...a,u})}}
+ return {segs,heads,links}}
+async function docMeta(){const m={};try{const f=S.zip.file('docProps/core.xml');if(f){const d=parse(await f.async('string'));for(const [k,tag] of [['title','title'],['author','creator'],['subject','subject'],['keywords','keywords']]){const e=[...d.getElementsByTagName('*')].find(x=>x.localName===tag);if(e&&e.textContent.trim())m[k]=e.textContent.trim()}}}catch(e){}
+ if(!m.title)m.title=S.name.replace(/\.docx$/i,'');return m}
 async function exportPages(kind,which){
  if(!S)return;const cur0=currentPage();const prev={view:V.view,pages:V.pages};const ov=overlay('Preparando…');
  try{
@@ -1651,7 +1776,8 @@ async function exportPages(kind,which){
   for(const x of clone.querySelectorAll('[contenteditable]'))x.removeAttribute('contenteditable');
   for(const img of clone.querySelectorAll('img')){if(img.src.startsWith('blob:')){try{img.src=await blobToData(await (await fetch(img.src)).blob())}catch(e){}}}
   const html=new XMLSerializer().serializeToString(clone);
-  const scale=2,out=[];
+  const TL=kind==='pdf'&&V.pdfText!==false?pdfLayer(G,per,list):null;
+  const scale=kind==='pdf'?3:2,out=[];
   for(let k=0;k<list.length;k++){const i=list[k];ov.set(`Página ${i+1} de ${PAGES}…`,k/list.length);
    const x=(S.pg.mirror&&i%2===1)?Math.max(0,G.ML-G.MR):0;
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${G.PW*scale}" height="${G.PH*scale}" viewBox="0 0 ${G.PW} ${G.PH}"><foreignObject x="0" y="0" width="${G.PW}" height="${G.PH}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${G.PW}px;height:${G.PH}px;overflow:hidden;background:#fff"><style><![CDATA[${css.replace(/\]\]>/g,'')}]]></style><div style="position:absolute;left:${-x}px;top:${-i*per}px;width:${page.offsetWidth}px;height:${page.offsetHeight}px">${html}</div></div></foreignObject></svg>`;
@@ -1663,7 +1789,14 @@ async function exportPages(kind,which){
    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
    const {jsPDF}=window.jspdf;const wpt=G.PW*0.75,hpt=G.PH*0.75,ori=wpt>hpt?'landscape':'portrait';
    const doc=new jsPDF({unit:'pt',format:[wpt,hpt],orientation:ori,compress:true});
-   out.forEach(([i,c],k)=>{if(k)doc.addPage([wpt,hpt],ori);doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,wpt,hpt,undefined,'FAST')});
+   const meta=await docMeta();doc.setProperties({...meta,creator:'DocX Lite Fast'});try{doc.setLanguage(document.documentElement.lang==='es'?'es-AR':'es')}catch(e){}
+   try{doc.setDisplayMode('fullwidth','continuous','UseOutlines')}catch(e){}
+   const pgOf={};out.forEach(([i,c],k)=>{pgOf[i]=k+1;if(k)doc.addPage([wpt,hpt],ori);doc.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,wpt,hpt,undefined,'SLOW');
+    if(!TL)return;doc.setFont('helvetica','normal');
+    for(const sg of TL.segs){if(sg.i!==i)continue;const t=pdfSafe(sg.t);const fpt=sg.fs*.75;doc.setFontSize(fpt);const nat=doc.getTextWidth(t);const w=(sg.x2-sg.x)*.75;
+     doc.text(t,sg.x*.75,(sg.b-sg.fs*.22)*.75,{renderingMode:'invisible',horizontalScale:nat>0?Math.max(.2,Math.min(5,w/nat)):1,baseline:'alphabetic'})}
+    for(const l of TL.links)if(l.i===i)doc.link(l.x*.75,l.y*.75,l.w*.75,l.h*.75,{url:l.u})});
+   if(TL&&TL.heads.length&&doc.outline){const st=[];for(const h of TL.heads){while(st.length&&st[st.length-1].l>=h.l)st.pop();const n=doc.outline.add(st.length?st[st.length-1].n:null,pdfSafe(h.t).slice(0,120),{pageNumber:pgOf[h.i]});st.push({l:h.l,n})}}
    ov.close();await deliver(doc.output('blob'),base+(which==='all'?'':'-pagina-'+(out[0][0]+1))+'.pdf');msg('PDF exportado','ok');
   }else{
    const blobs=await Promise.all(out.map(([i,c])=>new Promise(r=>c.toBlob(b=>r([i,b]),'image/jpeg',0.92))));
