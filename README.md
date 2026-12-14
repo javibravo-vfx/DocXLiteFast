@@ -12,10 +12,12 @@ La primera vez necesita internet para cargar JSZip desde cdnjs.
 
 ## Qué hace
 
-- **Documento nuevo:** A4, Arial 12, márgenes de 2,5 cm, en modo Word actual (no en modo compatibilidad).
+- **Documento nuevo:** A4, Arial 12, interlineado 1,5, márgenes de 2,5 cm, en modo Word actual (no en modo compatibilidad).
+- **Interfaz clásica (estilo Word 2003):** barra de menús (Archivo, Edición, Formato, Ver, Ayuda), barra estándar, barra de formato, regla en cm con los márgenes marcados y barra de estado con el conteo de palabras. Las barras quedan centradas y apenas más anchas que la hoja. Tema oscuro con la paleta de 3D Camera Pin.
 - **Formato:** estilos de párrafo (Normal, Título, Título 1–3), fuente, tamaño, negrita, cursiva, subrayado, alineación, interlineado y espacio después del párrafo.
+- **Menú contextual propio:** el clic derecho abre un menú tipo Word, con una mini barra de formato, cortar/copiar/pegar, fuente, estilo, interlineado, espacio después, borrar formato y página.
 - **Página…:** tamaño A4, Carta, Oficio o personalizado, orientación, márgenes (con opción de márgenes simétricos) y fuente base del estilo Normal.
-- **Atajos:** Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+S, Ctrl+O.
+- **Atajos:** Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Z, Ctrl+Y, Ctrl+S, Ctrl+O.
 
 ## Cómo conserva la compatibilidad
 
