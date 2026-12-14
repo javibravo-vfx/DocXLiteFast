@@ -16,10 +16,10 @@ It needs internet only the first time, to load two small libraries (JSZip and, f
 - **Real pages** — separate sheets with shadows, text flowing line by line from page to page, and a side-by-side view when two pages fit on screen.
 - **Classic Word 2003 layout** — menu bar, standard and formatting toolbars, rulers and status bar, in the 3D Camera Pin dark theme. Resizable window and side panel.
 - **Side panel** — styles, document presets, paragraph, page setup, header & footer and a compatibility summary, all collapsible.
-- **Presets** — court filings (CABA / Nación and Provincia de Buenos Aires), thesis, APA paper, formal letter, CV and a **screenplay** template with Scene, Action, Character, Parenthetical, Dialogue and Transition styles (Tab switches between them, Enter moves to the next one).
+- **Presets with their own styles** — court filings (CABA / Nación and Provincia de Buenos Aires), thesis, APA paper, formal letter, CV and a **screenplay** template with Scene, Action, Character, Parenthetical, Dialogue and Transition styles (Tab switches between them, Enter moves to the next one). Applying a preset replaces the previous preset's styles.
 - **Header & footer** — with page numbers (`{pág}`, `{total}`) that Word updates automatically.
 - **Export** — PDF (all pages or a single page) and JPG (current page or all pages as a ZIP).
-- **Writing helpers** — automatic capitalization at the start of sentences, Word-style context menu (Shift + right-click for spelling suggestions), spell check in the document's language, mirrored margins for double-sided printing, zoom and Print / Web / Draft views.
+- **Writing helpers** — automatic capitalization at the start of sentences, Word-style context menu (Shift + right-click for spelling suggestions), optional spell check (off by default), mirrored margins for double-sided printing, zoom and Print / Web / Draft views.
 
 ## Limits
 

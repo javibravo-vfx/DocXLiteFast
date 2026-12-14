@@ -176,7 +176,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 #sheets{position:absolute;inset:0;pointer-events:none}
 #sheets .sh{position:absolute;background:#fff;box-shadow:0 0 0 1px #0d0d0d,0 2px 6px rgba(0,0,0,.55),3px 3px 0 1px rgba(0,0,0,.35)}
 #sheets .hf{position:absolute;color:#000;white-space:pre;overflow:hidden;line-height:1.2}
-#ed{position:relative;z-index:1}
+#ed{position:relative;z-index:1;text-rendering:optimizeLegibility;font-kerning:normal}
 #ed .pfw{display:contents;user-select:none}
 #ed .pb{float:left;user-select:none;pointer-events:none}#ed .pb.z{width:0}#ed .pb.b{clear:left;width:100%}
 #ed .pgbr{display:block;height:0;user-select:none}
@@ -257,7 +257,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 <div id="mid"><div id="col">
 <div id="rstrip" aria-hidden="true"><div id="ruler"></div></div>
 <main id="ws">
-  <div id="zoomer"><div id="vruler" aria-hidden="true"></div><div id="page"><div id="sheets" aria-hidden="true"></div><div id="ed" contenteditable="true" spellcheck="true" lang="es"></div></div></div>
+  <div id="zoomer"><div id="vruler" aria-hidden="true"></div><div id="page"><div id="sheets" aria-hidden="true"></div><div id="ed" contenteditable="true" spellcheck="false" lang="es"></div></div></div>
 </main>
 </div>
 <div id="split" title="Arrastrá para cambiar el ancho del panel"></div>
@@ -785,8 +785,8 @@ function render(){
  $('#sInfo').textContent=locked?locked+' bloque(s) protegidos':'';$('#sInfo').hidden=!locked;
  layout();
 }
-let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:true,v:2};
-try{const o=JSON.parse(localStorage.getItem('dlf-view')||'{}');if(!o.v){o.ui='1';o.v=2}Object.assign(V,o)}catch(e){}
+let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:false,v:3};
+try{const o=JSON.parse(localStorage.getItem('dlf-view')||'{}');if(!o.v){o.ui='1'}if(!o.v||o.v<3){o.spell=false;o.v=3}Object.assign(V,o)}catch(e){}
 const saveV=()=>{try{localStorage.setItem('dlf-view',JSON.stringify(V))}catch(e){}};
 let Z=1,UIZ=1;
 const GAP=28;let PAGES=1,SIDE=false,PKEY='';
@@ -903,7 +903,7 @@ function zoom(){
   }
  }
  Z=Math.max(0.25,Math.min(4,Z));
- page.style.transform=`scale(${Z})`;
+ page.style.transform='';page.style.zoom=Z;
  const pwPx=page.offsetWidth;
  zoomer.style.width=pwPx*Z+'px';zoomer.style.height=page.offsetHeight*Z+'px';
  const showR=V.ruler&&V.view==='print';$('#rstrip').hidden=!showR;$('#vruler').hidden=!showR||SIDE;if(showR){ruler(Z);if(!SIDE)vruler(Z)}
@@ -1294,40 +1294,70 @@ function setNormal(o){
  if(font||sz||jcv||fi!=null||line!=null||after!=null){S.stylesDirty=true;if(font&&![...$('#fFont').options].some(x=>x.value===font)){$('#fFont').add(new Option(font,font));$('#nFont').add(new Option(font,font))}for(const p of ed.children)if(p.tagName==='P')applyP(p)}
  return true}
 /* ---------- guion ---------- */
-const GUION=[
- ['GuionEscena','Escena (encabezado)','GuionAccion','<w:keepNext/><w:spacing w:before="240" w:after="0"/>','<w:caps/>'],
- ['GuionAccion','Acción','GuionAccion','<w:spacing w:before="240" w:after="0"/>',''],
- ['GuionPersonaje','Personaje','GuionDialogo','<w:keepNext/><w:spacing w:before="240" w:after="0"/><w:ind w:left="3168"/>','<w:caps/>'],
- ['GuionAcotacion','Acotación (parentético)','GuionDialogo','<w:keepNext/><w:spacing w:before="0" w:after="0"/><w:ind w:left="2304" w:right="2880"/>',''],
- ['GuionDialogo','Diálogo','GuionAccion','<w:spacing w:before="0" w:after="0"/><w:ind w:left="1440" w:right="2160"/>',''],
- ['GuionTransicion','Transición','GuionEscena','<w:keepNext/><w:spacing w:before="240" w:after="0"/><w:jc w:val="right"/>','<w:caps/>']
-];
-const GORDER=['GuionAccion','GuionPersonaje','GuionDialogo','GuionAcotacion','GuionTransicion','GuionEscena'];
-function addGuion(){
- const d=S.st.doc;if(!d)return;const root=d.documentElement;const ns=root.lookupPrefix(W)||'w';
- for(const [id,name,next,ppr,rpr] of GUION){
-  let st=S.st.byId[id];if(st)st.remove();
-  const x=parse(`<w:style xmlns:w="${W}" w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${S.st.defP||'Normal'}"/><w:next w:val="${next}"/><w:uiPriority w:val="1"/><w:qFormat/><w:pPr>${ppr}</w:pPr>${rpr?'<w:rPr>'+rpr+'</w:rPr>':''}</w:style>`).documentElement;
-  st=d.importNode(x,true);for(const a of [...st.attributes])if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')st.removeAttributeNode(a);
+/* estilos propios de cada preset: id con prefijo Dlf, se reemplazan al cambiar de preset */
+const SP_='<w:spacing w:before="0" w:after="0"/>';
+const PSTYLES={
+ judicial:{start:'DlfJudObjeto',defs:[
+  ['DlfJudObjeto','Objeto del escrito','DlfJudDestinatario','<w:spacing w:before="0" w:after="360"/><w:ind w:left="3402" w:firstLine="0"/><w:jc w:val="both"/>','<w:b/><w:caps/>'],
+  ['DlfJudDestinatario','Destinatario (Señor Juez:)','','<w:spacing w:before="0" w:after="240"/><w:ind w:firstLine="0"/>','<w:b/>'],
+  ['DlfJudTitulo','Título de sección (I. OBJETO)','','<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:ind w:firstLine="0"/>','<w:b/><w:caps/>'],
+  ['DlfJudCierre','Cierre (Será Justicia)','','<w:keepNext/><w:spacing w:before="240" w:after="0"/><w:ind w:firstLine="0"/><w:jc w:val="right"/>','<w:b/>']]},
+ tesis:{start:'',defs:[
+  ['DlfTesisCapitulo','Capítulo','','<w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="360"/><w:ind w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/>','<w:b/><w:caps/><w:sz w:val="28"/><w:szCs w:val="28"/>'],
+  ['DlfTesisSubtitulo','Subtítulo','','<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:ind w:firstLine="0"/><w:outlineLvl w:val="1"/>','<w:b/>'],
+  ['DlfCita','Cita en bloque','','<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/><w:ind w:left="709" w:right="709" w:firstLine="0"/>','<w:sz w:val="22"/><w:szCs w:val="22"/>']]},
+ apa:{start:'',defs:[
+  ['DlfApaTitulo','Título (APA nivel 1)','','<w:keepNext/><w:spacing w:before="0" w:after="0"/><w:ind w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/>','<w:b/>'],
+  ['DlfApaNivel2','Nivel 2','','<w:keepNext/><w:spacing w:before="0" w:after="0"/><w:ind w:firstLine="0"/><w:outlineLvl w:val="1"/>','<w:b/>'],
+  ['DlfApaNivel3','Nivel 3','','<w:keepNext/><w:spacing w:before="0" w:after="0"/><w:ind w:firstLine="0"/><w:outlineLvl w:val="2"/>','<w:b/><w:i/>'],
+  ['DlfCita','Cita en bloque','','<w:spacing w:before="0" w:after="0"/><w:ind w:left="720" w:firstLine="0"/>',''],
+  ['DlfApaReferencia','Referencia (sangría francesa)','','<w:spacing w:before="0" w:after="0"/><w:ind w:left="720" w:hanging="720"/>','']]},
+ guion:{start:'DlfGuionEscena',defs:[
+  ['DlfGuionEscena','Escena (encabezado)','DlfGuionAccion','<w:keepNext/><w:spacing w:before="240" w:after="0"/>','<w:caps/>'],
+  ['DlfGuionAccion','Acción','DlfGuionAccion','<w:spacing w:before="240" w:after="0"/>',''],
+  ['DlfGuionPersonaje','Personaje','DlfGuionDialogo','<w:keepNext/><w:spacing w:before="240" w:after="0"/><w:ind w:left="3168"/>','<w:caps/>'],
+  ['DlfGuionAcotacion','Acotación (parentético)','DlfGuionDialogo','<w:keepNext/>'+SP_+'<w:ind w:left="2304" w:right="2880"/>',''],
+  ['DlfGuionDialogo','Diálogo','DlfGuionAccion',SP_+'<w:ind w:left="1440" w:right="2160"/>',''],
+  ['DlfGuionTransicion','Transición','DlfGuionEscena','<w:keepNext/><w:spacing w:before="240" w:after="0"/><w:jc w:val="right"/>','<w:caps/>']]},
+ carta:{start:'',defs:[
+  ['DlfCartaFecha','Lugar y fecha','','<w:spacing w:before="0" w:after="480"/><w:jc w:val="right"/>',''],
+  ['DlfCartaSaludo','Saludo / destinatario','','<w:spacing w:before="0" w:after="240"/>','<w:b/>'],
+  ['DlfCartaFirma','Firma','','<w:spacing w:before="960" w:after="0"/>','']]},
+ cv:{start:'DlfCvNombre',defs:[
+  ['DlfCvNombre','Nombre','DlfCvDatos','<w:spacing w:before="0" w:after="0"/>','<w:b/><w:sz w:val="40"/><w:szCs w:val="40"/>'],
+  ['DlfCvDatos','Datos de contacto','DlfCvSeccion','<w:spacing w:before="0" w:after="240"/>','<w:color w:val="595959"/>'],
+  ['DlfCvSeccion','Sección (Experiencia, Estudios…)','','<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="808080"/></w:pBdr><w:spacing w:before="240" w:after="120"/>','<w:b/><w:caps/>'],
+  ['DlfCvPuesto','Puesto o título','','<w:keepNext/><w:spacing w:before="120" w:after="0"/>','<w:b/>']]}
+};
+const GORDER=['DlfGuionAccion','DlfGuionPersonaje','DlfGuionDialogo','DlfGuionAcotacion','DlfGuionTransicion','DlfGuionEscena'];
+function setPresetStyles(kind){
+ const d=S.st.doc;if(!d)return;const root=d.documentElement;
+ // quitar los estilos de presets anteriores y pasar sus párrafos a Normal
+ for(const id of Object.keys(S.st.byId)){if(!id.startsWith('Dlf'))continue;S.st.byId[id].remove();delete S.st.byId[id]}
+ for(const p of ed.querySelectorAll('p[data-pstyle^="Dlf"]')){delete p.dataset.pstyle;applyP(p)}
+ const set=PSTYLES[kind];
+ if(set)for(const [id,name,next,ppr,rpr] of set.defs){
+  const x=parse(`<w:style xmlns:w="${W}" w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="${S.st.defP||'Normal'}"/><w:next w:val="${next||S.st.defP||'Normal'}"/><w:uiPriority w:val="1"/><w:qFormat/><w:pPr>${ppr}</w:pPr>${rpr?'<w:rPr>'+rpr+'</w:rPr>':''}</w:style>`).documentElement;
+  const st=d.importNode(x,true);for(const a of [...st.attributes])if(a.namespaceURI==='http://www.w3.org/2000/xmlns/')st.removeAttributeNode(a);
   root.appendChild(st);S.st.byId[id]=st}
  S.stylesDirty=true;fillSelects();
  const ps=[...ed.children].filter(p=>p.tagName==='P'&&!p.classList.contains('lock'));
- if(ps.length===1&&!ps[0].textContent.trim()){ps[0].dataset.pstyle='GuionEscena';applyP(ps[0])}
+ if(set&&set.start&&ps.length===1&&!ps[0].textContent.trim()){ps[0].dataset.pstyle=set.start;applyP(ps[0])}
  for(const p of ed.children)if(p.tagName==='P')applyP(p);
 }
 ed.addEventListener('keydown',e=>{
  if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!S)return;const p=selParas()[0];if(!p)return;const cur=p.dataset.pstyle||'';
- if(!S.st.byId.GuionAccion||!(GORDER.includes(cur)||!cur.trim()&&S.preset&&/Guion/.test(S.preset)))return;
+ if(!S.st.byId.DlfGuionAccion||!(GORDER.includes(cur)||!cur.trim()&&S.preset&&/Guion/.test(S.preset)))return;
  e.preventDefault();const i=GORDER.indexOf(cur);const nx=GORDER[(i+(e.shiftKey?GORDER.length-1:1)+GORDER.length)%GORDER.length];
  p.dataset.pstyle=nx;applyP(p);dirty();sync()});
 const BUILTIN=[
- {n:'Escrito judicial (CABA / Nación)',pg:[11906,16838],m:{t:2835,b:1417,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:0},
- {n:'Escrito judicial (Pcia. de Buenos Aires)',pg:[11906,16838],m:{t:2835,b:1134,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:0},
- {n:'Tesis / trabajo final (universidad)',pg:[11906,16838],m:{t:1417,b:1417,l:1701,r:1134},font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709,hf:{h:'',hj:'center',f:'{pág}',fj:'center'}},
- {n:'Monografía / TP (normas APA 7)',pg:[11906,16838],m:1440,font:'Times New Roman',sz:24,line:480,after:0,jc:'left',first:720,hf:{h:'{pág}',hj:'right',f:'',fj:'center'}},
- {n:'Guion de cine (formato estándar)',pg:[12240,15840],m:{t:1440,b:1440,l:2160,r:1440},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,guion:true,hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
- {n:'Nota o carta formal',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:276,after:160,jc:'left',first:0},
- {n:'Currículum (CV)',pg:[11906,16838],m:1134,font:'Calibri',sz:22,line:240,after:80,jc:'left',first:0},
+ {n:'Escrito judicial (CABA / Nación)',st:'judicial',pg:[11906,16838],m:{t:2835,b:1417,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709},
+ {n:'Escrito judicial (Pcia. de Buenos Aires)',st:'judicial',pg:[11906,16838],m:{t:2835,b:1134,l:2835,r:850},mirror:true,font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709},
+ {n:'Tesis / trabajo final (universidad)',st:'tesis',pg:[11906,16838],m:{t:1417,b:1417,l:1701,r:1134},font:'Times New Roman',sz:24,line:360,after:0,jc:'both',first:709,hf:{h:'',hj:'center',f:'{pág}',fj:'center'}},
+ {n:'Monografía / TP (normas APA 7)',st:'apa',pg:[11906,16838],m:1440,font:'Times New Roman',sz:24,line:480,after:0,jc:'left',first:720,hf:{h:'{pág}',hj:'right',f:'',fj:'center'}},
+ {n:'Guion de cine (formato estándar)',pg:[12240,15840],m:{t:1440,b:1440,l:2160,r:1440},font:'Courier New',sz:24,line:240,after:0,jc:'left',first:0,st:'guion',hf:{h:'{pág}.',hj:'right',f:'',fj:'center'}},
+ {n:'Nota o carta formal',st:'carta',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:276,after:160,jc:'left',first:0},
+ {n:'Currículum (CV)',st:'cv',pg:[11906,16838],m:1134,font:'Calibri',sz:22,line:240,after:80,jc:'left',first:0},
  {n:'Escrito formal',pg:[11906,16838],m:1417,font:'Arial',sz:24,line:360,after:160},
  {n:'Carta comercial',pg:[12240,15840],m:1440,font:'Times New Roman',sz:24,line:276,after:120},
  {n:'Apunte compacto',pg:[11906,16838],m:1134,font:'Calibri',sz:22,line:240,after:0},
@@ -1351,10 +1381,11 @@ async function applyPreset(k){
  if(!await ask(`¿Aplicar “${p.n}”? Cambia la hoja, los márgenes y la fuente base de todo el documento.`))return;
  const g=S.pg,m=mOf(p);[g.w,g.h]=g.w>g.h?[Math.max(...p.pg),Math.min(...p.pg)]:[Math.min(...p.pg),Math.max(...p.pg)];
  g.top=m.t;g.bottom=m.b;g.left=m.l;g.right=m.r;g.mirror=!!p.mirror;
- setNormal(p);S.preset=p.n;
- if(p.hf&&S.hf){S.hf.h={text:p.hf.h,jc:p.hf.hj};S.hf.f={text:p.hf.f,jc:p.hf.fj};S.hf.dirty=true}
- if(p.guion)addGuion();
- restore();layout();dirty();sync();msg('Preset aplicado: '+p.n+(p.guion?' · usá Tab para cambiar de elemento':''),'ok');
+ setNormal({first:0,jc:'left',after:0,...p});S.preset=p.n;
+ if(p.hf&&S.hf){S.hf.h={text:p.hf.h,jc:p.hf.hj};S.hf.f={text:p.hf.f,jc:p.hf.fj};S.hf.dirty=true;S.hf.fromPreset=true}
+ else if(S.hf&&S.hf.fromPreset){S.hf.h={text:'',jc:'center'};S.hf.f={text:'',jc:'center'};S.hf.dirty=true;S.hf.fromPreset=false}
+ if(!p.user)setPresetStyles(p.st||'');
+ restore();layout();dirty();sync();msg('Preset aplicado: '+p.n+(p.st==='guion'?' · usá Tab para cambiar de elemento':p.st?' · sus estilos están en la lista de Estilos':''),'ok');
 }
 $('#sPresets').addEventListener('mousedown',e=>e.preventDefault());
 $('#sPresets').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();USERP.splice(+d.dataset.del.slice(1),1);saveP();renderPresets();return}const b=e.target.closest('[data-p]');if(b)applyPreset(b.dataset.p)});
@@ -1425,7 +1456,7 @@ ed.addEventListener('beforeinput',e=>{
  if(!V.autocap||e.inputType!=='insertText'||!e.data||e.data.length!==1||e.isComposing)return;
  const ch=e.data;if(ch===ch.toUpperCase()||ch.toLowerCase()!==ch)return;
  const sl=getSelection();if(!sl.rangeCount||!sl.isCollapsed)return;
- const p=selParas()[0];if(!p||p.dataset.pstyle==='GuionAcotacion')return;
+ const p=selParas()[0];if(!p||p.dataset.pstyle==='DlfGuionAcotacion')return;
  const r=document.createRange();try{r.setStart(p,0);r.setEnd(sl.anchorNode,sl.anchorOffset)}catch(err){return}
  const before=r.toString().replace(/​/g,'');
  if(/(^\s*|[.!?…]\s+)[¡¿"“«(\[—-]*$/.test(before)){e.preventDefault();document.execCommand('insertText',false,ch.toUpperCase())}
@@ -1474,7 +1505,7 @@ async function exportPages(kind,which){
   const G=geo(),per=G.PH+GAP;
   const list=which==='all'?[...Array(PAGES).keys()]:[Math.max(1,Math.min(PAGES,+which))-1];
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n')+FONT_CSS.join('\n');
-  const clone=page.cloneNode(true);clone.style.transform='none';clone.style.left='0';clone.style.top='0';
+  const clone=page.cloneNode(true);clone.style.transform='none';clone.style.zoom='1';clone.style.left='0';clone.style.top='0';
   const ce=clone.querySelector('#ed');ce.removeAttribute('contenteditable');ce.style.caretColor='transparent';
   for(const x of clone.querySelectorAll('[contenteditable]'))x.removeAttribute('contenteditable');
   for(const img of clone.querySelectorAll('img')){if(img.src.startsWith('blob:')){try{img.src=await blobToData(await (await fetch(img.src)).blob())}catch(e){}}}
