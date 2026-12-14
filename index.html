@@ -992,7 +992,7 @@ applyLang();
 $('#bTheme').addEventListener('mousedown',e=>e.preventDefault());$('#bTheme').onclick=()=>{V.theme=V.theme==='light'?'dark':'light';saveV();applyTheme()};
 const saveV=()=>{try{localStorage.setItem('dlf-view',JSON.stringify(V))}catch(e){}};
 let Z=1,UIZ=1;
-const APP_VER='1.13';
+const APP_VER='1.14';
 const GAP=28;let PAGES=1,SIDE=false,COLS=0,PKEY='';
 function layout(){
  const g=S.pg;
@@ -1075,19 +1075,30 @@ function layoutStack(G){
  page.style.width=(G.PW+extra)+'px';page.style.minHeight='0';page.style.height=(PAGES*(G.PH+GAP)-GAP)+'px';
  drawSheets(G);
 }
+/* saltos de página en modo lado a lado sin depender del navegador: Firefox no hace los saltos de columna forzados,
+   así que rellenamos lo que queda de la columna con un espaciador y el bloque pasa a la página siguiente */
+function sideBreaks(G){
+ const need=[];let prev=false,prevPg=false,first=true;
+ for(const b of ed.children){if(b.classList.contains('ghost')||isAux(b))continue;if(!first&&(b.dataset.pbb==='1'||prev||b===BACK0||prevPg))need.push(b);prev=b.dataset.sect==='1';prevPg=!!b.querySelector('.pgbr');first=false}
+ const per=G.TH+G.MB+GAP+G.MT;
+ for(const b of need){const er=ed.getBoundingClientRect(),r=b.getBoundingClientRect();let off=r.top-er.top;if(COLS)off=off%per;
+  if(!(off>1&&off<G.TH))continue;
+  // espaciador vacío: medimos dónde queda y lo estiramos hasta el final de la columna
+  const sp=document.createElement('div');sp.className='pb sbk';sp.style.cssText='height:0;margin:0;padding:0;border:0;display:block;float:none;clear:both;width:100%';b.before(sp);
+  let so=sp.getBoundingClientRect().top-er.top;if(COLS)so=so%per;sp.style.height=Math.max(0,G.TH-so-.5)+'px'}}
 function layoutSide(G){
- clearFloats();{let prev=false,first=true;BACK0=backEls()[0]||null;for(const b of ed.children){b.style.breakBefore=!first&&(b.dataset.pbb==='1'||prev||b===BACK0)?'column':'';if(!b.classList.contains('ghost')){prev=b.dataset.sect==='1';first=false}}}
- for(const x of ed.querySelectorAll('.pgbr')){x.style.height='0px';x.style.breakAfter='column'}
+ clearFloats();{let prev=false,first=true;BACK0=backEls()[0]||null;const nb=!!window.__noColBreak;for(const b of ed.children){b.style.breakBefore=!nb&&!first&&(b.dataset.pbb==='1'||prev||b===BACK0)?'column':'';if(!b.classList.contains('ghost')){prev=b.dataset.sect==='1';first=false}}}
+ for(const x of ed.querySelectorAll('.pgbr')){x.style.height='0px';x.style.breakAfter=window.__noColBreak?'':'column'}
  const es=ed.style,cg=G.MR+GAP+G.ML;
  es.display='block';es.position='absolute';es.left=G.ML+'px';es.top=G.MT+'px';es.padding='0';es.minHeight='0';es.height=G.TH+'px';
  es.columnHeight=es.columnWrap=es.rowGap='';
  if(COLS){es.columnWidth='auto';es.columnCount=COLS;es.columnGap=cg+'px';es.columnFill='auto';es.columnHeight=G.TH+'px';es.columnWrap='wrap';es.rowGap=(G.MB+GAP+G.MT)+'px';es.height='auto';es.width=(COLS*G.TW+(COLS-1)*cg)+'px';
-  const pr=page.getBoundingClientRect();let mx=0;const bl=[...ed.children].filter(b=>!b.classList.contains('ghost'));
+  sideBreaks(G);const pr=page.getBoundingClientRect();let mx=0;const bl=[...ed.children].filter(b=>!b.classList.contains('ghost'));
   for(const b of bl.slice(-3))for(const r of b.getClientRects()){mx=Math.max(mx,Math.floor((r.top-pr.top-G.MT+2)/(G.PH+GAP))*COLS+Math.floor((r.left-pr.left-G.ML+2)/(G.PW+GAP)))}
   PAGES=Math.max(1,mx+1);const rows=Math.ceil(PAGES/COLS);
   page.style.width=(COLS*G.PW+(COLS-1)*GAP)+'px';page.style.minHeight='0';page.style.height=(rows*(G.PH+GAP)-GAP)+'px';drawSheets(G);return}
  es.columnCount='';es.columnWidth=G.TW+'px';es.columnGap=cg+'px';es.columnFill='auto';es.width=G.TW+'px';
- let n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
+ sideBreaks(G);let n=Math.max(1,Math.round((ed.scrollWidth+cg)/(G.TW+cg)));
  // cantidad fija de columnas: con column-width (mínimo) y zoom fraccional el redondeo puede quitar una columna y ensancharlas
  es.columnWidth='auto';
  for(let k=0;k<4;k++){es.columnCount=n;es.width=(n*G.TW+(n-1)*cg)+'px';if(ed.scrollWidth<=ed.clientWidth+2)break;n++}
