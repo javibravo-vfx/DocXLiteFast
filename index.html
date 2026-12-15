@@ -155,6 +155,8 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
     <select id="fSize" title="Tamaño"></select>
     <button class="ic fs" id="fGrow" title="Agrandar fuente (Ctrl+Shift+>)">A<sup>▲</sup></button><button class="ic fs" id="fShrink" title="Achicar fuente (Ctrl+Shift+<)" style="font-size:10.5px">A<sub>▼</sub></button>
     <span class="sep"></span>
+    <button class="ic" id="fPaint" title="Copiar formato: clic para usarlo una vez, doble clic para dejarlo fijo (Esc para salir)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="1.8" width="10" height="4.2" rx="1"/><path d="M12 3.9h1.7v3.6H7.6v2"/><rect x="6.4" y="9.5" width="2.4" height="5" rx=".6"/></svg></button>
+    <span class="sep"></span>
     <button class="ic" data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
     <button class="ic" data-cmd="italic" title="Cursiva (Ctrl+I)"><i style="font-family:Georgia,serif">K</i></button>
     <button class="ic" data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
@@ -174,6 +176,7 @@ body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 
 <style>
 #ws.single{overflow:hidden}
+#ed.painting,#ed.painting *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 16 16'%3E%3Cg fill='%23fff' stroke='%23000' stroke-width='1'%3E%3Crect x='2' y='1.8' width='10' height='4.2' rx='1'/%3E%3Cpath d='M12 3.9h1.7v3.6H7.6v2' fill='none'/%3E%3Crect x='6.4' y='9.5' width='2.4' height='5' rx='.6'/%3E%3C/g%3E%3C/svg%3E") 7 20,text}
 #ws{flex:1;overflow:auto;padding:18px 16px 40px 36px;background:var(--ws)}
 #zoomer{margin:0 auto;position:relative}
 #page{background:#fff;color:#000;box-shadow:0 0 0 1px #111,3px 3px 0 1px rgba(0,0,0,.45);transform-origin:0 0;position:absolute;left:0;top:0}
@@ -307,7 +310,7 @@ html[data-theme=light] dialog::backdrop{background:rgba(0,0,0,.2)}
 #mb .thm:hover{background:var(--btn-hi);color:var(--ink)}
 </style>
 <div id="mid"><div id="col">
-<div id="rstrip" aria-hidden="true"><div id="ruler"></div></div>
+<div id="rstrip" aria-hidden="true" title="Doble clic: cambiar las unidades (cm, mm, pulgadas, puntos, picas)"><div id="ruler"></div></div>
 <main id="ws">
   <div id="zoomer"><div id="vruler" aria-hidden="true"></div><div id="page"><div id="sheets" aria-hidden="true"></div><div id="ed" contenteditable="true" spellcheck="false" lang="es"></div></div></div>
 </main>
@@ -379,23 +382,23 @@ dialog button.pri{background:var(--acc-d);border-color:var(--acc);color:#161616;
 dialog .hint{font-size:12px;color:var(--mut);margin:0}
 </style>
 <dialog id="dPage">
-  <form method="dialog" id="pgForm">
+  <form method="dialog" id="pgForm" novalidate>
     <h2>Página</h2>
     <div class="row">
       <label>Tamaño<select id="pSize"><option value="A4">A4 (21 × 29,7 cm)</option><option value="Carta">Carta (21,59 × 27,94 cm)</option><option value="Oficio">Oficio (21,59 × 35,56 cm)</option><option value="custom">Personalizado</option></select></label>
       <label>Orientación<select id="pOri"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
     </div>
     <div class="row" id="pCustom" hidden>
-      <label>Ancho (cm)<input id="pW" type="number" step="any" min="5"></label>
-      <label>Alto (cm)<input id="pH" type="number" step="any" min="5"></label>
+      <label><span class="ul" data-l="Ancho">Ancho (cm)</span><input id="pW" type="number" step="0.1" min="5"></label>
+      <label><span class="ul" data-l="Alto">Alto (cm)</span><input id="pH" type="number" step="0.1" min="5"></label>
     </div>
     <label class="chk"><input type="checkbox" id="pSym" checked> Los cuatro márgenes iguales</label>
     <label class="chk"><input type="checkbox" id="pMir"> Márgenes simétricos (doble faz: interior / exterior)</label>
     <div class="row">
-      <label>Superior (cm)<input id="mT" type="number" step="any" min="0" data-m></label>
-      <label>Inferior (cm)<input id="mB" type="number" step="any" min="0" data-m></label>
-      <label><span id="lL">Izquierdo (cm)</span><input id="mL" type="number" step="any" min="0" data-m></label>
-      <label><span id="lR">Derecho (cm)</span><input id="mR" type="number" step="any" min="0" data-m></label>
+      <label><span class="ul" data-l="Superior">Superior (cm)</span><input id="mT" type="number" step="0.1" min="0" data-m></label>
+      <label><span class="ul" data-l="Inferior">Inferior (cm)</span><input id="mB" type="number" step="0.1" min="0" data-m></label>
+      <label><span id="lL" class="ul" data-l="Izquierdo">Izquierdo (cm)</span><input id="mL" type="number" step="0.1" min="0" data-m></label>
+      <label><span id="lR" class="ul" data-l="Derecho">Derecho (cm)</span><input id="mR" type="number" step="0.1" min="0" data-m></label>
     </div>
     <div class="row">
       <label>Fuente base (Normal)<select id="nFont"></select></label>
@@ -461,7 +464,11 @@ const drop=(p,n)=>kids(p,n).forEach(c=>c.remove());
 const msg=(t,c='')=>{const m=$('#msg');m.textContent=t;m.className=c};
 const fam=f=>'"'+String(f).replace(/["\\]/g,'')+'", sans-serif';
 const firstFam=s=>s.split(',')[0].trim().replace(/^["']|["']$/g,'');
-const cm=tw=>(tw/TW_CM).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
+const UNITS={cm:{tw:1440/2.54,lbl:'cm',dec:2,step:0.1,minor:0.5,major:1,lab:1,vlab:2,name:'Centímetros'},mm:{tw:1440/25.4,lbl:'mm',dec:1,step:1,minor:5,major:10,lab:10,vlab:20,name:'Milímetros'},
+ in:{tw:1440,lbl:'pulg.',dec:2,step:0.05,minor:0.125,major:1,lab:1,vlab:1,name:'Pulgadas'},pt:{tw:20,lbl:'pt',dec:1,step:1,minor:12,major:72,lab:72,vlab:72,name:'Puntos'},pc:{tw:240,lbl:'pi',dec:1,step:0.5,minor:1,major:6,lab:6,vlab:6,name:'Picas'}};
+const UN=()=>UNITS[V.unit]||UNITS.cm;
+const cm=tw=>(tw/UN().tw).toFixed(UN().dec).replace(/\.?0+$/,'').replace('.',',');
+const UL=()=>' '+UN().lbl;
 
 /* ---------- estilos ---------- */
 function rProps(r){const o={};if(!r)return o;let e;
@@ -896,7 +903,7 @@ function render(){
  $('#sInfo').textContent=locked?locked+' bloque(s) protegidos':'';$('#sInfo').hidden=!locked;
  layout();
 }
-let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:false,pdfText:true,presetEx:false,theme:'dark',v:3};
+let V={view:'print',zoom:'fit',ui:'1',ruler:true,panel:true,pages:'auto',autocap:true,spell:false,pdfText:true,presetEx:false,theme:'dark',unit:'cm',v:3};
 const SUN_I='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>',MOON_I='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z"/></svg>';
 function applyTheme(){const l=V.theme==='light';document.documentElement.dataset.theme=l?'light':'dark';const b=document.getElementById('bTheme');if(b){b.innerHTML=l?MOON_I:SUN_I;b.title=l?'Cambiar a modo noche':'Cambiar a modo día'}}
 try{const o=JSON.parse(localStorage.getItem('dlf-view')||'{}');if(!o.v){o.ui='1'}if(!o.v||o.v<3){o.spell=false;o.v=3}Object.assign(V,o)}catch(e){}
@@ -955,7 +962,7 @@ const TXT_EN={
 'Objeto / sumilla':'Subject line','Destinatario (Señor Juez:)':'Addressee (Your Honor:)','Título de sección (I. OBJETO)':'Section title (I. SUBJECT)','Cierre (Será Justicia)':'Closing','Capítulo':'Chapter','Cita en bloque':'Block quote','Título (APA nivel 1)':'Title (APA level 1)','Referencia (sangría francesa)':'Reference (hanging indent)',
 'Datos de contacto':'Contact details','Sección (Experiencia, Estudios…)':'Section (Experience, Education…)','Puesto o título':'Job or degree','Fecha':'Date','Saludo':'Greeting','Firma':'Signature',
 'Carátula · institución':'Cover · institution','Carátula · título':'Cover · title','Carátula · subtítulo':'Cover · subtitle','Carátula · dato':'Cover · detail','Carátula · pie':'Cover · footer','Carátula · título del guion':'Cover · screenplay title','Carátula · contacto (1ª línea)':'Cover · contact (1st line)','Carátula · contacto':'Cover · contact','Carátula · texto':'Cover · text',
-'Escribí {pág} y {total} para los números de página. Las páginas se cuentan después de la carátula.':'Type {pág} and {total} for page numbers. Pages are counted after the cover.','Menú':'Menu','Panel':'Panel','Auto':'Auto','Automático':'Automatic','Lado a lado':'Side by side','Distribución de páginas':'Page layout','Justificado':'Justified','Izquierda':'Left','Derecha':'Right'
+'Escribí {pág} y {total} para los números de página. Las páginas se cuentan después de la carátula.':'Type {pág} and {total} for page numbers. Pages are counted after the cover.','Menú':'Menu','Unidades de medida':'Units of measure','Centímetros':'Centimeters','Milímetros':'Millimeters','Pulgadas':'Inches','Puntos':'Points','Picas':'Picas','Doble clic: cambiar las unidades (cm, mm, pulgadas, puntos, picas)':'Double click: change units (cm, mm, inches, points, picas)','Pegar sin formato':'Paste without formatting','Copiar formato':'Copy formatting','Copiar formato: clic para usarlo una vez, doble clic para dejarlo fijo (Esc para salir)':'Copy formatting: click to use it once, double click to keep it on (Esc to stop)','Seleccioná el texto al que querés aplicarle el formato':'Select the text you want to apply the formatting to','Copiar formato fijo: seleccioná texto para aplicarlo (Esc para terminar)':'Copy formatting is on: select text to apply it (Esc to stop)','Poné el cursor en el texto que tiene el formato a copiar':'Put the cursor in the text whose formatting you want to copy','El navegador no deja pegar desde el menú: usá Ctrl+Shift+V':'The browser doesn\u2019t allow pasting from the menu: use Ctrl+Shift+V','Panel':'Panel','Auto':'Auto','Automático':'Automatic','Lado a lado':'Side by side','Distribución de páginas':'Page layout','Justificado':'Justified','Izquierda':'Left','Derecha':'Right'
 };
 const TXT_RX=[
  [/^(\d+) páginas?$/,(m,a)=>a+(a==='1'?' page':' pages')],[/^(\d[\d.]*) palabras?$/,(m,a)=>a+' words'],[/^(\d+) bloque\(s\) protegidos$/,(m,a)=>a+' protected block(s)'],
@@ -964,7 +971,7 @@ const TXT_RX=[
  [/^No se pudo abrir: (.*)$/,(m,a)=>'Couldn’t open: '+a],[/^No se pudo exportar: (.*)$/,(m,a)=>'Couldn’t export: '+a],[/^Error al guardar: (.*)$/,(m,a)=>'Error saving: '+a],
  [/^¿Aplicar “(.*)”\? Cambia la hoja, los márgenes y la fuente base de todo el documento\.(.*)$/,(m,a,b)=>`Apply “${tr(a)}”? It changes the sheet, margins and base font of the whole document.`+(b?' It also replaces the text with the preset sample (the cover stays).':'')],
  [/^Cargar ejemplo de (.*) ahora$/,(m,a)=>'Load '+tr(a)+' sample now'],
- [/^Versión (.*)$/,(m,a)=>'Version '+a],[/^Ojo: la carátula ocupa (\d+) páginas, se pasó de largo\. (.*)$/,(m,a,b)=>`Heads up: the cover takes ${a} pages. `+tr(b)],[/^Ojo: la contratapa ocupa (\d+) páginas\. (.*)$/,(m,a,b)=>`Heads up: the back cover takes ${a} pages. `+tr(b)],
+ [/^Versión (.*)$/,(m,a)=>'Version '+a],[/^(Ancho|Alto|Superior|Inferior|Izquierdo|Derecho|Interior|Exterior) \((.+)\)$/,(m,a,b)=>`${{Ancho:'Width',Alto:'Height',Superior:'Top',Inferior:'Bottom',Izquierdo:'Left',Derecho:'Right',Interior:'Inside',Exterior:'Outside'}[a]} (${b==='pulg.'?'in':b})`],[/^Ojo: la carátula ocupa (\d+) páginas, se pasó de largo\. (.*)$/,(m,a,b)=>`Heads up: the cover takes ${a} pages. `+tr(b)],[/^Ojo: la contratapa ocupa (\d+) páginas\. (.*)$/,(m,a,b)=>`Heads up: the back cover takes ${a} pages. `+tr(b)],
  [/^Sección aparte: lo que cambies acá no mueve el documento, y la numeración empieza en 1 después de la carátula(.*)$/,(m,a)=>'Separate section: what you change here doesn’t move the document, and numbering starts at 1 after the cover'+tr2(a)],
  [/^Portada editable en una sección aparte(.*)$/,(m,a)=>'Editable cover in a separate section'+tr2(a)],
  [/^Toma la fuente, el tamaño, la alineación y los espacios del párrafo donde está el cursor\. Queda guardado para (.*)\.$/,(m,a)=>`Takes the font, size, alignment and spacing from the paragraph with the cursor. It’s kept for ${tr(a)}.`]
@@ -993,13 +1000,13 @@ applyLang();
 $('#bTheme').addEventListener('mousedown',e=>e.preventDefault());$('#bTheme').onclick=()=>{V.theme=V.theme==='light'?'dark':'light';saveV();applyTheme()};
 const saveV=()=>{try{localStorage.setItem('dlf-view',JSON.stringify(V))}catch(e){}};
 let Z=1,UIZ=1;
-const APP_VER='1.17';
+const APP_VER='1.18';
 const GAP=28;let PAGES=1,SIDE=false,COLS=0,PKEY='';
 function layout(){
  const g=S.pg;
  const sizeName=Object.entries(SIZES).find(([k,v])=>(v[0]===g.w&&v[1]===g.h)||(v[0]===g.h&&v[1]===g.w));
  const m=[g.top,g.bottom,g.left,g.right];const same=m.every(x=>Math.abs(x-m[0])<3);
- $('#sPage').textContent=(sizeName?sizeName[0]:cm(g.w)+' × '+cm(g.h)+' cm')+(g.w>g.h?' horizontal':'')+' · márgenes '+(same?cm(m[0])+' cm':m.map(cm).join(' / ')+' cm')+(g.mirror?' · simétricos':'');
+ $('#sPage').textContent=(sizeName?sizeName[0]:cm(g.w)+' × '+cm(g.h)+UL())+(g.w>g.h?' horizontal':'')+' · márgenes '+(same?cm(m[0])+UL():m.map(cm).join(' / ')+UL())+(g.mirror?' · simétricos':'');
  zoom();if(typeof renderSide==='function')renderSide();
 }
 function uiScale(){
@@ -1374,7 +1381,83 @@ $('#fSize').addEventListener('change',e=>{restore();setSize(e.target.value)});
 for(const [id,d] of [['#fGrow',1],['#fShrink',-1]]){const b=$(id);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{restore();stepSize(d)})}
 ed.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key;const d=(k==='>'||e.shiftKey&&(k==='.'||e.code==='Period')||k===']')?1:(k==='<'||e.shiftKey&&(k===','||e.code==='Comma')||k==='[')?-1:0;if(!d)return;e.preventDefault();stepSize(d)});
 $('#fZoom').addEventListener('change',e=>setZoom(e.target.value));
-ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'');t.split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)});dirty()});
+$('#rstrip').addEventListener('dblclick',e=>{if(!S)return;e.preventDefault();const x=e.clientX,y=e.clientY;
+ openDD({getBoundingClientRect:()=>({left:x,bottom:y+4})},'<div class="hd" style="padding:4px 10px;font-size:11px;color:var(--mut)">Unidades de medida</div>'+Object.entries(UNITS).map(([k,u])=>`<button class="it chk${(V.unit||'cm')===k?' on':''}" data-a="unit" data-v="${k}">${u.name}<kbd>${u.lbl}</kbd></button>`).join(''))});
+/* ---------- copiar formato (pincel) ---------- */
+let PAINT=null;
+function grabFormat(){const s=getSelection();let el=s.anchorNode;if(el&&el.nodeType===3)el=el.parentElement;if(!el||!ed.contains(el))return null;const cs=getComputedStyle(el);
+ let u=false,x=el;while(x&&x!==ed){if(/underline/.test(getComputedStyle(x).textDecorationLine))u=true;x=x.parentElement}
+ const p=selParas()[0];return {font:firstFam(cs.fontFamily),sz:Math.round(parseFloat(cs.fontSize)*0.75*2)/2,b:+cs.fontWeight>=600,i:cs.fontStyle==='italic',u,color:cs.color,
+  p:p?{pstyle:p.dataset.pstyle||'',jc:p.dataset.jc,line:p.dataset.line,rule:p.dataset.rule,after:p.dataset.after}:null}}
+function startPaint(sticky){if(!S)return;restore();const f=grabFormat();if(!f){msg('Poné el cursor en el texto que tiene el formato a copiar','err');return}
+ PAINT={f,sticky};$('#fPaint').classList.add('on');ed.classList.add('painting');msg(sticky?'Copiar formato fijo: seleccioná texto para aplicarlo (Esc para terminar)':'Seleccioná el texto al que querés aplicarle el formato','ok')}
+function stopPaint(){PAINT=null;$('#fPaint').classList.remove('on');ed.classList.remove('painting')}
+function applyPaint(){if(!PAINT)return;const s=getSelection();if(!s.rangeCount||!inEd())return;
+ if(s.isCollapsed&&s.modify){s.modify('move','backward','word');s.modify('extend','forward','word')}
+ const f=PAINT.f;
+ if(f.p)for(const p of selParas()){if(f.p.pstyle&&f.p.pstyle!==S.st.defP)p.dataset.pstyle=f.p.pstyle;else delete p.dataset.pstyle;for(const k of ['jc','line','rule','after'])if(f.p[k]!=null)p.dataset[k]=f.p[k];else delete p.dataset[k];applyP(p)}
+ if(!s.isCollapsed){setFont(f.font);setSize(f.sz);
+  for(const [c,w] of [['bold',f.b],['italic',f.i],['underline',f.u]])if(document.queryCommandState(c)!==w)document.execCommand(c);
+  document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,f.color);document.execCommand('styleWithCSS',false,false)}
+ dirty();sync();if(!PAINT.sticky)stopPaint()}
+{const b=$('#fPaint');b.addEventListener('mousedown',e=>e.preventDefault());let t=null;
+ b.addEventListener('click',()=>{if(PAINT&&!t){stopPaint();return}clearTimeout(t);t=setTimeout(()=>{t=null;if(!PAINT)startPaint(false)},230)});
+ b.addEventListener('dblclick',()=>{clearTimeout(t);t=null;stopPaint();startPaint(true)})}
+ed.addEventListener('mouseup',()=>{if(PAINT)setTimeout(applyPaint,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PAINT)stopPaint();if((e.ctrlKey||e.metaKey)&&e.altKey&&(e.code==='KeyC')){e.preventDefault();startPaint(false)}});
+/* ---------- copiar y pegar con formato (Ctrl+C / Ctrl+V) o sin formato (Ctrl+Shift+V) ---------- */
+const RUNCSS=['fontFamily','fontSize','fontWeight','fontStyle','color','backgroundColor','textTransform','fontVariantCaps','verticalAlign'];
+function selToHtml(){
+ const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer))return null;
+ const paras=selParas().filter(p=>r.intersectsNode(p));const out=[];
+ const runOf=n=>{const e=n.parentElement,cs=getComputedStyle(e);const st=[];
+  st.push(`font-family:${cs.fontFamily}`,`font-size:${cs.fontSize}`);if(+cs.fontWeight>=600)st.push('font-weight:700');if(cs.fontStyle==='italic')st.push('font-style:italic');
+  const dec=[];let x=e;while(x&&x!==ed){const d=getComputedStyle(x).textDecorationLine;if(d&&d!=='none')dec.push(d);x=x.parentElement}const dd=[...new Set(dec.join(' ').split(' ').filter(Boolean))];if(dd.length)st.push('text-decoration:'+dd.join(' '));
+  if(cs.color&&cs.color!=='rgb(0, 0, 0)')st.push('color:'+cs.color);if(cs.backgroundColor&&!/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor))st.push('background-color:'+cs.backgroundColor);
+  if(cs.textTransform==='uppercase')st.push('text-transform:uppercase');if(cs.fontVariantCaps==='small-caps')st.push('font-variant:small-caps');if(cs.verticalAlign==='super'||cs.verticalAlign==='sub')st.push('vertical-align:'+cs.verticalAlign);
+  return st.join(';')};
+ for(const p of paras){let h='';const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){if(!r.intersectsNode(n)||n.parentElement.closest('.pgbr'))continue;let t=n.data;let a=0,b=t.length;if(n===r.startContainer)a=r.startOffset;if(n===r.endContainer)b=r.endOffset;t=t.slice(a,b).replace(/​/g,'');if(!t)continue;
+   h+=`<span style="${runOf(n)}">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`}
+  const cs=getComputedStyle(p);const at=[];for(const k of ['pstyle','jc','line','rule','after','before','first','left','right'])if(p.dataset[k]!=null)at.push(`data-dlf-${k}="${p.dataset[k]}"`);
+  out.push(`<p ${at.join(' ')} style="text-align:${cs.textAlign}">${h||'<br>'}</p>`)}
+ return '<!--dlf-->'+out.join('')}
+function onCopy(e,cut){const h=selToHtml();if(!h)return;e.preventDefault();const t=getSelection().toString().replace(/​/g,'');e.clipboardData.setData('text/html',h);e.clipboardData.setData('text/plain',t);if(cut){document.execCommand('delete');dirty()}}
+ed.addEventListener('copy',e=>onCopy(e,false));ed.addEventListener('cut',e=>onCopy(e,true));
+let PLAIN=false;
+ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='V'||e.key==='v'||e.code==='KeyV'))PLAIN=true},true);
+function pastePlain(t){t=(t||'').replace(/\r/g,'');t.split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)});dirty()}
+// limpia HTML de afuera (Word, web, Google Docs) a párrafos y tramos con estilos simples
+function cleanHtml(html){
+ const own=html.includes('<!--dlf-->');const doc=new DOMParser().parseFromString(html,'text/html');const paras=[];let cur=null;
+ const BLOCK=/^(P|DIV|H[1-6]|LI|BLOCKQUOTE|PRE|TR|TABLE|UL|OL|SECTION|ARTICLE|HEADER|FOOTER)$/;
+ const newP=el=>{cur={html:'',el};paras.push(cur)};
+ const walk=(n,css)=>{for(const c of n.childNodes){
+   if(c.nodeType===3){const t=c.data.replace(/\s+/g,' ');if(!t.trim()&&!cur)continue;if(!cur)newP(null);cur.html+=css?`<span style="${css}">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`:t.replace(/&/g,'&amp;').replace(/</g,'&lt;');continue}
+   if(c.nodeType!==1)continue;const tg=c.tagName;if(/^(STYLE|SCRIPT|META|TITLE|HEAD|O:P)$/.test(tg))continue;
+   if(tg==='BR'){if(!cur)newP(null);newP(null);continue}
+   let st=css;const add=(k,v)=>{st=(st?st+';':'')+k+':'+v};const cs=c.style||{};
+   if(tg==='B'||tg==='STRONG')add('font-weight','700');if(tg==='I'||tg==='EM')add('font-style','italic');if(tg==='U')add('text-decoration','underline');if(tg==='S'||tg==='STRIKE')add('text-decoration','line-through');
+   if(tg==='SUP')add('vertical-align','super');if(tg==='SUB')add('vertical-align','sub');
+   if(cs.fontWeight&&(cs.fontWeight==='bold'||+cs.fontWeight>=600))add('font-weight','700');else if(cs.fontWeight&&(cs.fontWeight==='normal'||+cs.fontWeight<600))add('font-weight','400');
+   if(cs.fontStyle)add('font-style',cs.fontStyle);if(cs.textDecoration||cs.textDecorationLine)add('text-decoration',cs.textDecorationLine||cs.textDecoration);
+   if(cs.fontSize&&/pt|px/.test(cs.fontSize))add('font-size',cs.fontSize);if(cs.fontFamily)add('font-family',cs.fontFamily);if(cs.color)add('color',cs.color);
+   if(cs.backgroundColor&&!/transparent/.test(cs.backgroundColor))add('background-color',cs.backgroundColor);if(cs.textTransform)add('text-transform',cs.textTransform);
+   if(BLOCK.test(tg)&&!/^(UL|OL|TABLE|TR)$/.test(tg)){newP(c);walk(c,st);cur=null}else walk(c,st)}};
+ walk(doc.body,'');
+ return {own,paras:paras.filter((x,i)=>x.html.replace(/<[^>]+>/g,'').trim()||x.el&&i<paras.length-1)}}
+function pasteHtml(html){
+ const {own,paras}=cleanHtml(html);if(!paras.length)return false;
+ const s=getSelection();if(!s.rangeCount)return false;if(!s.isCollapsed)document.execCommand('delete');
+ const meta=paras.map(x=>{const m={};if(x.el){for(const a of x.el.attributes)if(a.name.startsWith('data-dlf-'))m[a.name.slice(9)]=a.value;const ta=x.el.style&&x.el.style.textAlign;if(!own&&ta&&ta!=='start')m.jc={left:'left',center:'center',right:'right',justify:'both'}[ta]}return m});
+ const startP=selParas()[0];const startEmpty=startP&&!startP.textContent.replace(/\u200b/g,'').trim();
+ paras.forEach((x,i)=>{if(i)document.execCommand('insertParagraph');if(x.html)document.execCommand('insertHTML',false,x.html)});
+ // propiedades de párrafo (estilo, alineación, espacios) cuando el texto viene de esta app o trae alineación
+ if(paras.length>1||startEmpty){const ps=[...ed.children];let k=ps.indexOf(startP);for(let i=0;i<paras.length&&k>=0&&k<ps.length;i++,k++){const p=ps[k];if(!p||p.tagName!=='P')break;const m=meta[i];
+  if(i===0&&!startEmpty)continue;for(const k of ['pstyle','jc','line','rule','after','before','first','left','right'])if(m[k]==null)delete p.dataset[k];for(const [a,v] of Object.entries(m)){if(a==='pstyle'){if(S.st.byId[v]||USTY.some(u=>u.id===v)){ensureStyle(v);p.dataset.pstyle=v}}else if(v)p.dataset[a]=v}applyP(p)}}
+ normalize();dirty();sync();return true}
+ed.addEventListener('paste',e=>{e.preventDefault();const plain=PLAIN;PLAIN=false;const h=e.clipboardData.getData('text/html');
+ if(!plain&&h&&pasteHtml(h))return;pastePlain(e.clipboardData.getData('text/plain'))});
 ed.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault()}});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){e.preventDefault();openFile(f)}});
@@ -1391,19 +1474,20 @@ const dP=$('#dPage');
 $('#bPage').onclick=()=>{if(!S)return;const g=S.pg;
  const nm=Object.entries(SIZES).find(([k,v])=>(v[0]===Math.min(g.w,g.h)&&v[1]===Math.max(g.w,g.h)));
  $('#pSize').value=nm?nm[0]:'custom';$('#pOri').value=g.w>g.h?'landscape':'portrait';$('#pCustom').hidden=!!nm;
- $('#pW').value=(Math.min(g.w,g.h)/TW_CM).toFixed(2);$('#pH').value=(Math.max(g.w,g.h)/TW_CM).toFixed(2);
- $('#mT').value=(g.top/TW_CM).toFixed(2);$('#mB').value=(g.bottom/TW_CM).toFixed(2);$('#mL').value=(g.left/TW_CM).toFixed(2);$('#mR').value=(g.right/TW_CM).toFixed(2);
+ const u=UN(),f=t=>+(t/u.tw).toFixed(u.dec);for(const x of dP.querySelectorAll('input[type=number]:not(#nSize)'))x.step=u.step;
+ $('#pW').value=f(Math.min(g.w,g.h));$('#pH').value=f(Math.max(g.w,g.h));
+ $('#mT').value=f(g.top);$('#mB').value=f(g.bottom);$('#mL').value=f(g.left);$('#mR').value=f(g.right);
  $('#pSym').checked=[g.top,g.bottom,g.left,g.right].every(x=>Math.abs(x-g.top)<3);$('#pMir').checked=!!g.mirror;mirLbl();
  const e=eff().r;$('#nFont').value=e.font;const ns=$('#nSize');if(![...ns.options].some(o=>+o.value===e.sz/2))ns.add(new Option(e.sz/2,e.sz/2));ns.value=e.sz/2;
  const noSt=!S.st.doc||!S.st.defP;$('#nFont').disabled=$('#nSize').disabled=noSt;
  dP.showModal()};
 $('#pSize').onchange=e=>{$('#pCustom').hidden=e.target.value!=='custom'};
 for(const i of document.querySelectorAll('[data-m]'))i.addEventListener('input',()=>{if($('#pSym').checked)for(const j of document.querySelectorAll('[data-m]'))if(j!==i)j.value=i.value});
-function mirLbl(){const m=$('#pMir').checked;$('#lL').textContent=m?'Interior (cm)':'Izquierdo (cm)';$('#lR').textContent=m?'Exterior (cm)':'Derecho (cm)'}
+function mirLbl(){const m=$('#pMir').checked;$('#lL').dataset.l=m?'Interior':'Izquierdo';$('#lR').dataset.l=m?'Exterior':'Derecho';for(const x of dP.querySelectorAll('.ul'))x.textContent=`${x.dataset.l} (${UN().lbl})`}
 $('#pMir').onchange=mirLbl;
 $('#pSym').onchange=e=>{if(e.target.checked){const v=$('#mT').value;for(const j of document.querySelectorAll('[data-m]'))j.value=v}};
 dP.addEventListener('close',()=>{if(dP.returnValue!=='ok'||!S)return;
- const tw=v=>Math.round(parseFloat(String(v).replace(',','.'))*TW_CM);
+ const tw=v=>Math.round(parseFloat(String(v).replace(',','.'))*UN().tw);
  let [w,h]=$('#pSize').value==='custom'?[tw($('#pW').value),tw($('#pH').value)]:SIZES[$('#pSize').value];
  if(!(w>0&&h>0))return;
  if($('#pOri').value==='landscape')[w,h]=[Math.max(w,h),Math.min(w,h)];else[w,h]=[Math.min(w,h),Math.max(w,h)];
@@ -1435,6 +1519,8 @@ function openCm(x,y){
  <button class="it" data-a="cut"${has?'':' disabled'}>Cortar<kbd>Ctrl+X</kbd></button>
  <button class="it" data-a="copy"${has?'':' disabled'}>Copiar<kbd>Ctrl+C</kbd></button>
  <button class="it" data-a="paste">Pegar<kbd>Ctrl+V</kbd></button>
+ <button class="it" data-a="pasteplain">Pegar sin formato<kbd>Ctrl+Shift+V</kbd></button>
+ <button class="it" data-a="paint">Copiar formato<kbd>Ctrl+Alt+C</kbd></button>
  <hr>
  <div class="it" tabindex="0">Fuente<span class="ar">›</span><div class="sub">${[...$('#fFont').options].map(o=>`<button class="it" data-a="font" data-v="${esc(o.value)}" style="font-family:${esc(fam(o.value))}">${esc(o.value)}</button>`).join('')}</div></div>
  <div class="it" tabindex="0">Estilo<span class="ar">›</span><div class="sub">${[...$('#fStyle').options].map(o=>`<button class="it chk${(p&&(p.dataset.pstyle||S.st.defP))===o.value?' on':''}" data-a="style" data-v="${esc(o.value)}">${esc(o.text)}</button>`).join('')}</div></div>
@@ -1471,7 +1557,10 @@ async function act(a,v){
   case 'grow':case 'shrink':stepSize(a==='grow'?1:-1);return;
   case 'jc':paras(p=>{const def=eff(p.dataset.pstyle).p.jc||'left';if(v===def&&(S.dir[p.dataset.i]||{}).jc===undefined)delete p.dataset.jc;else p.dataset.jc=v});break;
   case 'cut':case 'copy':document.execCommand(a);if(a==='copy')return;break;
-  case 'paste':try{const t=await navigator.clipboard.readText();restore();t.replace(/\r/g,'').split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)})}catch(err){msg('El navegador no deja pegar desde el menú: usá Ctrl+V','err');return}break;
+  case 'paste':case 'pasteplain':try{let done=false;if(a==='paste'&&navigator.clipboard.read){const items=await navigator.clipboard.read();for(const it of items)if(it.types.includes('text/html')){const h=await(await it.getType('text/html')).text();restore();done=pasteHtml(h);break}}
+   if(!done){const t=await navigator.clipboard.readText();restore();pastePlain(t)}}catch(err){msg(a==='paste'?'El navegador no deja pegar desde el menú: usá Ctrl+V':'El navegador no deja pegar desde el menú: usá Ctrl+Shift+V','err');return}break;
+  case 'paint':startPaint(false);return;
+  case 'unit':V.unit=v;saveV();layout();renderSide();return;
   case 'font':setFont(v);break;
   case 'style':ensureStyle(v);paras(p=>{if(v===S.st.defP)delete p.dataset.pstyle;else p.dataset.pstyle=v});break;
   case 'line':paras(p=>{p.dataset.line=v;p.dataset.rule='auto'});break;
@@ -1508,7 +1597,7 @@ const it=(label,a,v,k,on)=>`<button class="it${on!==undefined?' chk'+(on?' on':'
 function curP(){const p=selParas()[0];if(!p){const e=eff();return{jc:e.p.jc||'left',line:+(e.p.line??240)}}const e=eff(p.dataset.pstyle),b=S.dir[p.dataset.i]||{};return{jc:p.dataset.jc??b.jc??e.p.jc??'left',line:+(p.dataset.line??b.line??e.p.line??240)}}
 const MENUS={
  archivo:()=>it('Nuevo','new')+it('Abrir…','open',undefined,'Ctrl+O')+it('Guardar .docx','save',undefined,'Ctrl+S')+'<hr>'+it('Configurar página…','page'),
- edicion:()=>it('Deshacer','undo',undefined,'Ctrl+Z')+it('Rehacer','redo',undefined,'Ctrl+Y')+'<hr>'+it('Cortar','cut',undefined,'Ctrl+X')+it('Copiar','copy',undefined,'Ctrl+C')+it('Pegar','paste',undefined,'Ctrl+V')+'<hr>'+it('Seleccionar todo','all',undefined,'Ctrl+A'),
+ edicion:()=>it('Deshacer','undo',undefined,'Ctrl+Z')+it('Rehacer','redo',undefined,'Ctrl+Y')+'<hr>'+it('Cortar','cut',undefined,'Ctrl+X')+it('Copiar','copy',undefined,'Ctrl+C')+it('Pegar','paste',undefined,'Ctrl+V')+it('Pegar sin formato','pasteplain',undefined,'Ctrl+Shift+V')+it('Copiar formato','paint',undefined,'Ctrl+Alt+C')+'<hr>'+it('Seleccionar todo','all',undefined,'Ctrl+A'),
  formato:()=>{const c=curP();return it('Negrita','bold',undefined,'Ctrl+B')+it('Cursiva','italic',undefined,'Ctrl+I')+it('Subrayado','underline',undefined,'Ctrl+U')+'<hr>'+[['left','Alinear a la izquierda'],['center','Centrar'],['right','Alinear a la derecha'],['both','Justificar']].map(([k,l])=>it(l,'jc',k,'',c.jc===k||(k==='both'&&c.jc==='distribute'))).join('')+'<hr>'+[[240,'Interlineado 1,0'],[276,'Interlineado 1,15'],[360,'Interlineado 1,5'],[480,'Interlineado 2,0']].map(([v,l])=>it(l,'line',v,'',c.line===v)).join('')+'<hr>'+it('Borrar formato','clear')},
  ver:()=>[['print','Diseño de impresión'],['web','Diseño web'],['draft','Borrador']].map(([v,l])=>it(l,'view',v,'',V.view===v)).join('')+'<hr>'+it('Regla','ruler',undefined,'',V.ruler)+it('Panel lateral','panel',undefined,'',V.panel)+it('Revisión ortográfica','spell',undefined,'',V.spell)+it('Modo día (interfaz clara)','theme',undefined,'',V.theme==='light')+'<hr>'+[['auto','Páginas: automático (dos si entran)'],['stack','Páginas: una debajo de otra'],['side','Páginas: lado a lado']].map(([v,l])=>it(l,'pages',v,'',V.pages===v)).join('')+'<hr>'+it('Ventana: ajustar al contenido','winauto')+it('Pantalla completa','full',undefined,'F11',false)+'<hr>'+[['fit','Ajustar (100% o menos)'],['pagew','Ancho de página'],['textw','Ancho de texto'],['whole','Página completa'],['0.75','75%'],['1','100%'],['1.5','150%'],['2','200%']].map(([v,l])=>it('Zoom: '+l,'zoom',v,'',V.zoom===v)).join('')+'<hr>'+[['auto','Automático'],['1','100%'],['1.25','125%'],['1.5','150%']].map(([v,l])=>it('Interfaz: '+l,'ui',v,'',V.ui===v)).join(''),
  ayuda:()=>it('Acerca de DocX Lite Fast','about')
@@ -1612,16 +1701,16 @@ ws.addEventListener('wheel',e=>{if(!S||!SIDE||COLS||e.ctrlKey||e.metaKey||e.shif
 function vruler(z){
  const g=S.pg,px=t=>t/15*z,VR=$('#vruler');const H=px(g.h);VR.style.height=H+'px';
  let h=`<div class="rm" style="top:0;height:${px(g.top)}px"></div><div class="rm" style="bottom:0;height:${px(g.bottom)}px"></div>`;
- const cmPx=px(TW_CM),y0=px(g.top);
- for(let c=-Math.floor(y0/cmPx*2)/2;y0+c*cmPx<=H;c+=0.5){const y=y0+c*cmPx;if(y<0)continue;const whole=Number.isInteger(c);h+=`<div class="tk" style="top:${y}px;width:${whole?5:3}px"></div>`;if(whole&&c>0&&c%2===0)h+=`<span class="n" style="top:${y}px">${c}</span>`}
+ const u=UN(),uPx=px(u.tw),y0=px(g.top),st=u.minor*uPx;const near=(a,b)=>Math.abs(a/b-Math.round(a/b))<1e-6;
+ for(let k=-Math.floor(y0/st);y0+k*st<=H;k++){const y=y0+k*st;if(y<0)continue;const v=+(k*u.minor).toFixed(4);const whole=near(v,u.major);h+=`<div class="tk" style="top:${y}px;width:${whole?5:3}px"></div>`;if(v>0&&near(v,u.vlab))h+=`<span class="n" style="top:${y}px">${String(v).replace('.',',')}</span>`}
  VR.innerHTML=h;
 }
 let RSWAP=false;
 function ruler(z){
  const R=$('#ruler');if(!S)return;const g0=S.pg,g=RSWAP?{...g0,left:g0.right,right:g0.left}:g0,px=t=>t/15*z;const w=px(g.w);R.dataset.sw=RSWAP?1:'';
  R.style.width=w+'px';let h=`<div class="rm" style="left:0;width:${px(g.left)}px"></div><div class="rm" style="right:0;width:${px(g.right)}px"></div>`;
- const cmPx=px(TW_CM),x0=px(g.left);
- for(let c=-Math.floor(x0/cmPx*2)/2;x0+c*cmPx<=w;c+=0.5){const x=x0+c*cmPx;if(x<0)continue;const whole=Number.isInteger(c);h+=`<div class="tk" style="left:${x}px;height:${whole?5:3}px"></div>`;if(whole&&c>0)h+=`<span class="n" style="left:${x}px">${c}</span>`}
+ const u=UN(),uPx=px(u.tw),x0=px(g.left),st=u.minor*uPx;const near=(a,b)=>Math.abs(a/b-Math.round(a/b))<1e-6;
+ for(let k=-Math.floor(x0/st);x0+k*st<=w;k++){const x=x0+k*st;if(x<0)continue;const v=+(k*u.minor).toFixed(4);const whole=near(v,u.major);const half=!whole&&near(v,u.major/2);h+=`<div class="tk" style="left:${x}px;height:${whole?5:half?4:3}px"></div>`;if(v>0&&near(v,u.lab))h+=`<span class="n" style="left:${x}px">${String(v).replace('.',',')}</span>`}
  h+=`<div class="mk" style="left:${x0}px"></div><div class="mk" style="left:${w-px(g.right)}px"></div>`;
  R.innerHTML=h;placeRuler();
 }
@@ -1732,7 +1821,7 @@ const sizeName=(w,h)=>{const e=Object.entries(SIZES).find(([k,v])=>v[0]===Math.m
 const mOf=p=>typeof p.m==='number'?{t:p.m,b:p.m,l:p.m,r:p.m}:p.m;
 const lineTxt=v=>String(+(v/240).toFixed(2)).replace('.',',');
 function pdesc(p){const m=mOf(p);const same=m.t===m.b&&m.b===m.l&&m.l===m.r;
- return `${sizeName(p.pg[0],p.pg[1])} · ${p.font} ${p.sz/2} · ${lineTxt(p.line)}${p.jc==='both'?' · just.':''} · ${same?cm(m.t)+' cm':(p.mirror?'sim. ':'')+[m.t,m.b,m.l,m.r].map(cm).join('/')}`}
+ return `${sizeName(p.pg[0],p.pg[1])} · ${p.font} ${p.sz/2} · ${lineTxt(p.line)}${p.jc==='both'?' · just.':''} · ${same?cm(m.t)+UL():(p.mirror?'sim. ':'')+[m.t,m.b,m.l,m.r].map(cm).join('/')}`}
 const FAMS={'Times New Roman':'Tm','Arial':'Ar','Calibri':'Ca','Aptos':'Ap','Georgia':'Ge','Cambria':'Cm','Garamond':'Ga','Verdana':'Ve','Tahoma':'Ta','Courier New':'Co'};
 function renderPresets(){
  const all=[...BUILTIN.map((p,i)=>({...p,k:'b'+i})),...USERP.map((p,i)=>({...p,k:'u'+i,user:1}))];
@@ -1986,7 +2075,7 @@ function renderSide(){
  const s2=$('#sSheet2');s2.hidden=!g.mirror;
  if(g.mirror){draw(s2,g.left,g.right);draw($('#sSheet'),g.right,g.left)}else draw($('#sSheet'),g.left,g.right);
  $('#sSize').textContent=sizeName(g.w,g.h)+' · '+(g.w>g.h?'horizontal':'vertical');
- $('#kT').textContent=cm(g.top)+' cm';$('#kB').textContent=cm(g.bottom)+' cm';$('#kL').textContent=cm(g.left)+' cm';$('#kR').textContent=cm(g.right)+' cm';
+ $('#kT').textContent=cm(g.top)+UL();$('#kB').textContent=cm(g.bottom)+UL();$('#kL').textContent=cm(g.left)+UL();$('#kR').textContent=cm(g.right)+UL();
  $('#kLl').textContent=g.mirror?'Interior':'Izquierdo';$('#kRl').textContent=g.mirror?'Exterior':'Derecho';$('#kM').textContent=g.mirror?'Sí (doble faz)':'No';
  const n=eff().r;$('#sBase').textContent=n.font+' '+String(n.sz/2).replace('.',',');
  $('#stSheet').textContent=sizeName(g.w,g.h)+(g.mirror?' · simétricos':'');
