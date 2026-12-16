@@ -27,3 +27,11 @@ It needs internet only the first time, to load two small libraries (JSZip and, f
 - Footnotes and endnotes are kept in the file but not displayed at the bottom of the page.
 - Old `.doc` files and "Strict Open XML" `.docx` files are not supported.
 - PDF and JPG exports are images of the pages (text is not selectable in the PDF).
+
+---
+
+<p align="center">If this saved you from opening Word and you'd like to support the project, buy me a coffee! ☕</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/R6R51FQ52H"><img src="assets/kofi-support.svg" width="212" alt="Support me on Ko-fi"></a>
+</p>
